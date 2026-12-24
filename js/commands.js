@@ -1,7 +1,7 @@
 /* index, copy and how a command is drawn */
 "use strict";
 /* ---------- index ---------- */
-var CMD={},SEC={},CAT={},ALL=[];
+var CMD=Object.create(null),SEC=Object.create(null),CAT=Object.create(null),ALL=[];
 G.forEach(function(g){g.c.forEach(function(c){CAT[c.id]=c;c.g=g;c.s.forEach(function(s){SEC[s.id]=SEC[s.id]||s;s.cat=c;s.c.forEach(function(z){CMD[z.id]=z;z.sec=s;z.cat=c;ALL.push(z)})})})});
 
 /* ---------- toast + clipboard ---------- */
@@ -19,7 +19,11 @@ function clip(x){
 function said(x,msg){var l=x.split("\n").filter(function(q){return q.trim()});return clip(x).then(function(){toast(msg||t("copied")+": <code>"+esc(l[0].slice(0,70))+(l.length>1?" +"+(l.length-1):"")+"</code>")},function(){toast("Ctrl+C")})}
 
 /* ---------- command model ---------- */
-var vals=store.get("vals")||{}, edits=store.get("edits")||{}, ver=store.get("ver")||{}, hiddenC=store.get("hiddenCmds")||[];
+/* values typed in the blocks, changed blocks and chosen versions, only for commands that exist and with the right kind */
+var saved=function(k,fix){var o=store.get(k),r={};if(o&&typeof o==="object")Object.keys(o).forEach(function(q){var z=CMD[q.split("#")[0]],v=z&&fix(o[q],z);if(v)r[q]=v});return r};
+var vals=saved("vals",function(v){var r={};if(!v||typeof v!=="object")return;Object.keys(v).forEach(function(n){if(typeof v[n]==="string"&&n!=="__proto__")r[n]=v[n]});return r}),
+  edits=saved("edits",function(a){return Array.isArray(a)&&a.length&&a.every(function(x){return x&&typeof x.t==="string"})&&a}),
+  ver=saved("ver",function(n,z){return z.x[n]&&+n}), hiddenC=list("hiddenCmds");
 var TOK=/\[<([^<>]+)>\]|<([^<>]+)>/g;
 function key(z){return z.id+"#"+(ver[z.id]||0)}
 function orig(z){return z.x[ver[z.id]||0].l.map(function(x){return{t:x}})}

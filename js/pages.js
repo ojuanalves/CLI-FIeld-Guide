@@ -1,7 +1,7 @@
 /* pages and side menu */
 "use strict";
 /* ---------- views ---------- */
-var view=null,ipv=store.get("iprope")||{proto:"6"};
+var view=null,ipv=kept("iprope",{src:"",sport:"",dst:"",dport:"",intf:"",grp:"",srv:"",proto:"6"});
 var vis=function(z){return hiddenC.indexOf(z.id)<0};
 /* the line inside each bar is the network while the command runs: still, a ripple, busy, cut, and gone */
 function wave(i){var p=["M0 20H200","M0 20H36q4-7 8 0t8 0H136q4-7 8 0t8 0H200","M0 20q8.3-20 16.7 0t16.700 0 16.600 0 16.700 0 16.700 0 16.600 0 16.700 0 16.700 0 16.600 0 16.700 0 16.700 0 16.600 0","M0 20H10L15 6 21 35 27 13 31 20H44L49 3 56 37 62 20H78L82 11 87 27 91 20H110L115 6 121 35 127 13 131 20H144L149 3 156 37 162 20H178L182 11 187 27 191 20H200","M0 20H6L11 4 17 36 23 8 28 32 33 14 37 20H100H106L111 4 117 36 123 8 128 32 133 14 137 20H200"][i];return '<svg viewBox="0 0 200 40" preserveAspectRatio="none"><path vector-effect="non-scaling-stroke" d="'+p+'"/></svg>'}
@@ -12,7 +12,7 @@ function light(i){var s=$(".scale",main),m=$(".sm",main);if(!s||!m)return;$$(".s
 function home(){
   var h='<header class="ph"><div><h1>CLI Assistant</h1><p class="lead">'+t("lead")+"</p></div></header>";
   h+='<section class="sec key" id="impact-scale"><h2>'+fi(X.impact)+t("scale")+'</h2><p class="sec-p">'+md(t("scaleP"))+'</p><div class="scale">';
-  LV.forEach(function(l,i){var n=ALL.filter(function(z){return z.lv===i}).length;h+='<a class="step l'+i+'" href="#impact-'+i+'"><span class="stair" aria-hidden="true"><i style="--n:'+i+'">'+wave(i)+'</i></span><strong>'+l.n[0]+'</strong><span class="wt">'+l.d[L]+'</span><span class="when">'+l.w[L]+'</span><span class="n">'+n+" "+t("cmds")+"</span></a>"});
+  LV.forEach(function(l,i){var n=ALL.filter(function(z){return z.lv===i&&z.id!==VPID}).length;h+='<a class="step l'+i+'" href="#impact-'+i+'"><span class="stair" aria-hidden="true"><i style="--n:'+i+'">'+wave(i)+'</i></span><strong>'+l.n[0]+'</strong><span class="wt">'+l.d[L]+'</span><span class="when">'+l.w[L]+'</span><span class="n">'+n+" "+t("cmds")+"</span></a>"});
   h+='</div><p class="smp"><span>'+t("scaleE")+'</span><span class="sm">'+sample(4)+'</span></p></section><section class="sec"><h2 style="margin-bottom:20px">'+fi(X.home)+t("cats")+"</h2>";
   G.forEach(function(g){h+='<div class="dir"><h3>'+fi(g.ic)+g.t[0]+"</h3><div>"+g.c.map(function(c){return '<a href="#cat-'+c.id+'">'+fi(c.ic)+"<span><b>"+c.t[0]+"</b>"+c.d[L]+"</span></a>"}).join("")+"</div></div>"});
   h+='<div class="dir"><h3>'+t("ref")+"</h3><div>"+REF.map(function(x){return '<a class="nofi" href="'+x[1]+'" target="_blank" rel="noopener"><span><b>'+x[0]+ui("ne")+"</b>"+x[3][L]+"</span></a>"}).join("")+"</div></div>";
@@ -29,14 +29,14 @@ function catV(c){
   });
   return h;
 }
-function levelV(i){var l=LV[i];return '<header class="ph">'+fi(X.impact)+'<div class="l'+i+'"><h1>'+t("level")+": "+l.n[0]+'</h1><p class="lead">'+l.d[L]+" "+l.w[L]+".</p></div></header><section class=\"sec\">"+ALL.filter(function(z){return z.lv===i&&vis(z)}).map(function(z){return cmdHTML(z,true)}).join("")+"</section>"}
+function levelV(i){var l=LV[i];return '<header class="ph">'+fi(X.impact)+'<div class="l'+i+'"><h1>'+t("level")+": "+l.n[0]+'</h1><p class="lead">'+l.d[L]+" "+l.w[L]+".</p></div></header><section class=\"sec\">"+ALL.filter(function(z){return z.lv===i&&vis(z)&&z.id!==VPID}).map(function(z){return cmdHTML(z,true)}).join("")+"</section>"}
 
 var OLDS={};"by-host by-host-unlimited-absolute-timestamp by-host-with-payload host-and-protocol-icmp between-two-hosts single-host combined-filters syntax-and-verbosity sniffer-by-source sniffer-by-destination sniffer-host-port sniffer-networks".split(" ").forEach(function(x){OLDS[x]="sniffer-builder"});OLDS["debug-by-version"]="flow-builder";OLDS["simple-ping"]=OLDS["ping-from-a-specific-source"]="ping-with-options";OLDS["traceroute-from-a-specific-source"]="traceroute-2";OLDS["port-only-flow-with-iprope"]=OLDS["by-port"]=OLDS["by-address"]="flow-builder";
 function resolve(h){
   if(!h||h==="overview")return{v:"home"};
   if(h==="impact-scale")return{v:"home",at:h};
   if(/^impact-[0-4]$/.test(h))return{v:h};
-  if(OLDS[h])h=OLDS[h];
+  if(Object.prototype.hasOwnProperty.call(OLDS,h))h=OLDS[h];
   if(CMD[h]){var z=CMD[h];if(!vis(z)){hiddenC=hiddenC.filter(function(x){return x!==h});store.set("hiddenCmds",hiddenC);view=null}return{v:view==="impact-"+z.lv?view:"cat-"+z.cat.id,at:h,fl:1}}
   var m=h.match(/^cat-(.+)$/);if(m&&CAT[m[1]])return{v:h};
   m=h.match(/^(.+)--(.+)$/);if(m&&CAT[m[1]])return{v:"cat-"+m[1],at:h};
@@ -60,7 +60,7 @@ function render(force){
     main.innerHTML=view==="home"?home():/^impact/.test(view)?levelV(+view.slice(7)):catV(CAT[view.slice(4)]);
     var c=CAT[view.slice(4)];document.title=(view==="home"?"":(c?c.t[0]:LV[+view.slice(7)].n[0])+" | ")+"CLI Assistant";
   }
-  snPaint();flPaint();paintIpr();obPaint();snapPaint();
+  snPaint();flPaint();paintIpr();obPaint();snapPaint();vpPaint();
   if(force)window.scrollTo(0,y);
   else if(r.at){var el=document.getElementById(r.at);if(el){spyAt=el.tagName==="H2"?el.id:null;seat(el,same);if(r.fl||el.tagName==="H2"){el.classList.remove("flash");void el.offsetWidth;el.classList.add("flash")}}}
   else window.scrollTo(0,0);
@@ -70,7 +70,7 @@ window.addEventListener("hashchange",function(){render()});
 function go(h){if(location.hash==="#"+h)render();else location.hash=h}
 
 /* ---------- side nav ---------- */
-var side=$(".side"),shut=store.get("shut")||[];
+var side=$(".side"),shut=list("shut");
 function drawNav(){
   var h='<ul><li><a class="nav" data-v="home" href="#overview">'+fi(X.overview)+"<span>"+t("overview")+"</span></a></li></ul>";
   G.forEach(function(g){var o=shut.indexOf(g.id)<0;

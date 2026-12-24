@@ -3,7 +3,7 @@
 /* ---------- search ---------- */
 var fold=function(s){return s.toLowerCase().normalize("NFD").replace(/[\u0300-\u036f]/g,"")};
 var sq=function(s){return s.replace(/[^a-z0-9]/g,"")};
-var KW={"ping-traceroute":"icmp latency latencia conectividade mtu ping-options","iprope-lookup":"regra rule match policy politica","packet-sniffer":"capture captura tcpdump pcap","sessions":"sessao conexao connection table tabela","ping-traceroute":"icmp latency latencia conectividade","vpn":"tunnel tunel ipsec ike","fortianalyzer":"faz log analyzer rebuild banco sql","fortiauthenticator":"fac authenticator ldap radius usuario user filtro filter ad token 2fa reiniciar resetar restart gui web","fortimanager":"fmg manager gerencia fgfm","logging":"log syslog faz","ha":"cluster failover","authentication":"login user usuario ldap radius ems ztna","web-filter":"url categoria category fortiguard ips utm","interfaces-hardware":"porta link sfp lacp","system-status":"cpu memory memoria conserve reboot","firmware-upgrade":"update versao version rollback","upgrade-snapshot":"upload arquivo file pre pos post diff compare comparar coleta firmware update atualizacao checklist antes depois before after backup","routing":"rota route bgp ospf","nat":"vip dnat snat ippool","debug-flow":"trace policy drop"};
+var KW={"ipsec-orchestrator":"vpn tunnel tunel ipsec builder gerador montar criar create site-to-site s2s dialup dial-up discado hub spoke advpn forticlient remote access psk chave secret phase1 phase2 fase1 fase2 ferramenta tool wizard","ping-traceroute":"icmp latency latencia conectividade mtu ping-options","iprope-lookup":"regra rule match policy politica grupo group usuario user ldap ad","packet-sniffer":"capture captura tcpdump pcap","sessions":"sessao conexao connection table tabela","ping-traceroute":"icmp latency latencia conectividade","vpn":"tunnel tunel ipsec ike","fortianalyzer":"faz log analyzer rebuild banco sql","fortiauthenticator":"fac authenticator ldap radius usuario user filtro filter ad token 2fa reiniciar resetar restart gui web","fortimanager":"fmg manager gerencia fgfm","logging":"log syslog faz","ha":"cluster failover","authentication":"login user usuario ldap radius ems ztna","web-filter":"url categoria category fortiguard ips utm","interfaces-hardware":"porta link sfp lacp","system-status":"cpu memory memoria conserve reboot","firmware-upgrade":"update versao version rollback","upgrade-snapshot":"upload arquivo file pre pos post diff compare comparar coleta firmware update atualizacao checklist antes depois before after backup","routing":"rota route bgp ospf","nat":"vip dnat snat ippool","debug-flow":"trace policy drop"};
 var KC={"ping-with-options":"ping size tamanho repeat count quantidade ttl tos qos source origem interface interval timeout pattern vrf df-bit","find-the-path-mtu":"mtu fragment fragmentacao df-bit mss tamanho","ping-following-sd-wan":"sdwan sd-wan ping","view-ping-options":"ping options ver","sniffer-builder":"sniffer source origem destination destino porta port icmp ping payload wireshark pcap rede network vlan mac syn rst dns dhcp radius ldap sip syslog ntp bgp ospf ipsec verbose nivel level timestamp horario","flow-builder":"bloqueado blocked bloqueio nao passa not passing acesso access negado denied dropped","port-only-flow-with-iprope":"bloqueado blocked","cpu-and-memory-summary":"lento lentidao slow slowness travando high cpu alta alto","cpu-and-memory-per-process":"lento lentidao slow high cpu alta alto","conserve-mode-state-and-thresholds":"memoria alta memory high cheia full travando","top-memory-consumers":"memoria alta memory high","ips-bypass":"cpu alta high lentidao slow","performance-status":"lento lentidao slow cpu alta high","nic-details":"lento lentidao slow crc erro error perda loss","sd-wan-health-checks":"lento lentidao slow internet perda loss instavel unstable","debug-ike-negotiation":"tunel tunnel vpn caiu caida down nao sobe","check-whether-phase-1-is-up":"tunel tunnel vpn caiu caida down","tunnel-summary":"tunel tunnel vpn caiu caida down","dhcp-server-debug":"sem ip no lease nao recebe","faz-connected-devices":"sem logs missing sumiram","faz-lograte":"sem logs missing sumiram","faz-rebuild-status":"sem logs missing","faz-test-connectivity":"sem logs missing nao envia","fqdn-address-cache":"resolve","test-name-resolution":"nslookup dig dns resolve","ha-status":"sync sincronismo fora out","session-statistics":"nat port exhaustion esgotamento porta","read-the-crash-log":"travou reiniciou sozinho rebooted","ztna-wad-debug":"negado denied bloqueado blocked","fortiguard-rating-servers-and-connectivity":"site bloqueado rating error"};
 var DOC=[];
 function doc(kind,o,url,ic,ti,de,cmds,ctx,kw){
@@ -62,7 +62,7 @@ function ipActs(q){
   var add=function(id,v,en,pt,kw){
     if(id==="_snf"){if(intf)v.ifc=intf;if(proto)v.proto=proto}
     if(id==="_flw"){if(proto)v.proto=proto;if(sport&&v.saddr)v.sport=sport}
-    if(id==="_ipr"){if(intf)v.intf=intf;if(proto)v.proto=READ.pnum[proto];if(sport&&v.src)v.sport=sport}
+    if(id==="_ipr"){if(intf)v.intf=intf;if(proto)v.proto=READ.pnum[proto];if(sport&&v.src)v.sport=sport;if(o.group){v.grp=o.group;if(o.server)v.srv=o.server}}
     R.push({id:id,v:v,l:[en,pt],kw:kw||""})},mix=function(x){return Object.assign({},x,P)};
   if(net){
     var n1=a+ips[0].mask;
@@ -105,7 +105,7 @@ function ipActs(q){
     add("ztna-endpoint",{"client-ip":a},"ZTNA endpoint","Endpoint ZTNA","ems");
   }
   /* source, destination and interface are all iprope needs, so it goes first */
-  if(b&&!net&&intf)R.sort(function(x,y){return(y.id==="_ipr")-(x.id==="_ipr")});
+  if(b&&!net&&(intf||o.group))R.sort(function(x,y){return(y.id==="_ipr")-(x.id==="_ipr")});
   };
   fill();
   var hit=function(k){return R.some(function(r){var h=kwOf(r);return h.indexOf(fold(k))>-1})};
@@ -116,7 +116,7 @@ function ipActs(q){
     var F=R.filter(function(r){var h=kwOf(r);return ks.every(function(k){if(S[k])return S[k].split(" ").some(function(x){return fold(r.l.join(" ")).indexOf(x)>-1});return h.indexOf(k)>-1||sq(h).indexOf(sq(k))>-1})});
     if(F.length)R=F;
   }
-  var lab=ips.slice(0,2).map(function(x,i){var p=i||!two?port:sport;return x.ip+x.mask+(p?":"+p:"")}).join(" → ")+(proto?" "+proto.toUpperCase():"")+(intf?" · "+intf:"");
+  var lab=ips.slice(0,2).map(function(x,i){var p=i||!two?port:sport;return x.ip+x.mask+(p?":"+p:"")}).join(" → ")+(proto?" "+proto.toUpperCase():"")+(intf?" · "+intf:"")+(o.group?" · "+o.group:"");
   return{r:R,ip:lab,rest:rest};
 }
 /* a MAC, a host name or an interface alone also becomes commands */
@@ -132,6 +132,7 @@ function moreActs(q){
     add("_snf",{ifc:q},"Capture on this interface","Captura nesta interface");add("interfaces-with-mtu-index-and-counters",{interface:q},"MTU and counters","MTU e contadores");
     if(/^(port|wan|x|s|lan|dmz|internal|mgmt|ha)\d+$/i.test(q))add("nic-details",{port:q},"Link, speed and errors","Link, velocidade e erros");
   }
+  var g=READ.groups(q);if(!R.length&&g.length){q=g[0].v;add("_ipr",Object.assign({grp:q},g[0].srv?{srv:g[0].srv}:{}),"Iprope lookup for this group","Iprope lookup para este grupo")}
   return R.length?{r:R,ip:q,rest:R[0].v.ifc?q:""}:null;
 }
 function actFull(r){

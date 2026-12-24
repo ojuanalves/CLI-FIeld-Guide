@@ -51,7 +51,7 @@ async function nFlush(){
 }
 /* notes saved when there were tabs: the open tab stays open, the others wait in "Closed notes" */
 function nGood(x){
-  if(!x||!x.l||!x.l.length)return null;
+  if(!x||!Array.isArray(x.l))return null;x.l=x.l.filter(function(n){return n&&typeof n==="object"&&typeof n.t==="string"});if(!x.l.length)return null;
   if(x.v!==2){var on=x.l[x.a]||x.l[0];x.l=x.l.filter(function(n){return n===on||n.t.trim()});x.l.forEach(function(n){if(n!==on)n.x=1;else delete n.x;delete n.auto});delete x.a;x.v=2}
   x.l.forEach(function(n){if(!n.id)n.id=nNew().id;if(n.p&&n.p.w===350)n.p.w=430});return x;
 }

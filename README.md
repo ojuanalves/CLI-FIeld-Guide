@@ -24,12 +24,26 @@ Every command is classified by its effect on the environment. Check the level be
 
 | Menu | Topics |
 | --- | --- |
+| Tools | IPsec Orchestrator |
 | Diagnostics | Debug flow, iprope lookup, packet sniffer, sessions, ping and traceroute |
-| System | Status, interfaces and hardware, sudo, HA, firmware upgrade |
+| System | Status, interfaces and hardware, sudo, HA, upgrade snapshot and compare, firmware upgrade |
 | Network | Routing (static, BGP, OSPF), ARP, NAT, DNS, DHCP, SD-WAN |
 | Security | Firewall policy, IPsec and SSL VPN, authentication (LDAP, SAML, FSSO, EMS, ZTNA), web filter, logging |
 | Management | FortiAnalyzer, FortiManager, FortiAuthenticator |
 | Automation | Automation stitches, REST API |
+
+## IPsec Orchestrator
+
+Generates the CLI configuration of an IPsec tunnel for both ends from one form. Values that must match (proposal, DH, key, IDs, selectors) come from a single field.
+
+| Item | Supported |
+| --- | --- |
+| Topologies | Site to site, dial-up, hub and spoke with ADVPN and BGP, FortiClient |
+| FortiOS | 7.0, 7.2, 7.4, 7.6 and 8.0, chosen per side |
+| Output | Addresses, phase 1, phase 2, routes, policies, BGP, and the commands to verify the tunnel |
+| Import | Output of `show vpn ipsec phase1-interface` and `phase2-interface` |
+
+Pre-shared keys are generated with `crypto.getRandomValues`. The key stays in memory and is never written to browser storage or to the notes.
 
 ## Search
 
@@ -42,6 +56,7 @@ The search accepts command names, abbreviations (`di sys top`), keywords and add
 | `10.50.60.10:51000 -> 192.168.99.100:443` | debug flow and session list format |
 | `10.50.60.10.51000 -> 192.168.99.100.443` | sniffer format |
 | `srcip=... srcport=... dstip=... dstport=...` | log format |
+| `10.50.60.10 8.8.8.8 443 group VPN_Users` | flow with user group, for iprope lookup |
 
 The result is a set of filled-in commands: iprope lookup, sniffer, debug flow, session filter and route lookup. Defanged addresses (`10[.]50[.]60[.]10`) are also accepted.
 
@@ -60,6 +75,7 @@ The result is a set of filled-in commands: iprope lookup, sniffer, debug flow, s
 | `index.html` | Entry point required by GitHub Pages. It only calls `js/start.js` |
 | `js/start.js` | List of every file the page loads |
 | `page/` | Page markup: bar, robot, symbols and first notice |
+| `js/ipsec.js` | IPsec configuration generator and importer |
 | `js/reader.js` | Parser for addresses, ports, protocols and interfaces |
 | `js/`, `css/` | Interface |
 | `icons/` | Fortinet icons |

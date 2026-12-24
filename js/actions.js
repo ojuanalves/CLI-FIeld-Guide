@@ -3,18 +3,18 @@
 /* ---------- quick actions: takes what the reader found in the note and guesses what comes next ---------- */
 function vlActs(q){return READ.vlans(q).map(function(v){return{id:"zone-of-a-vlan",v:{vlan:v.name},l:["Zone of "+v.name,"Zona da "+v.name],kw:"zone zona"}})}
 var priv=READ.priv,qUse=store.get("use")||{};
-function flowName(f){return f.vl||(f.s&&f.d?f.s+(f.sport?":"+f.sport:"")+" → "+f.d:f.s||f.d||f.any)+(f.port?":"+f.port:"")}
+function flowName(f){return f.vl||(f.s&&f.d?f.s+(f.sport?":"+f.sport:"")+" → "+f.d:f.s||f.d||f.any)+(f.port?":"+f.port:"")+(f.group?" "+f.group:"")}
 function flowActs(f){
   if(f.vl)return vlActs(f.vl);
   if(f.df&&f.df.length){var g=Object.assign({},f,{df:null});return withReal(flowActs(g),f.df,f.s&&f.d)}
-  var a=f.s||f.any||f.d,two=f.s&&f.d,q=(two?f.s+(f.sport?":"+f.sport:"")+" "+f.d:a)+(f.port?":"+f.port:"")+(f.proto?" "+f.proto:"")+(f.intf?" interface "+f.intf:""),A=ipActs(q);if(!A)return[];
+  var a=f.s||f.any||f.d,two=f.s&&f.d,q=(two?f.s+(f.sport?":"+f.sport:"")+" "+f.d:a)+(f.port?":"+f.port:"")+(f.proto?" "+f.proto:"")+(f.intf?" interface "+f.intf:"")+(f.group?' group "'+f.group+'"'+(f.server?' "'+f.server+'"':""):""),A=ipActs(q);if(!A)return[];
   var tip=(f.d||a).split("/")[0],base={_ipr:50,_snf:48,_flw:46,"list-filtered-sessions":40,_url:35,"which-route-the-firewall-uses-for-an-ip":34,_png:32,"telnet-to-test-a-tcp-port":33,"filter-by-ip-or-range":22,"find-an-ip-anywhere-in-the-config":20,_trc:18,"filter-logs-by-field-before-displaying":15,"debug-ike-negotiation":10,"neighbor-details":8,"advertised-routes":6,"bgp-table":24,"ztna-endpoint":2};
   var up={vpn:{"debug-ike-negotiation":70,_png:8},bgp:{"neighbor-details":70,"advertised-routes":66,"bgp-table":40},block:{_flw:24,_ipr:18,"filter-logs-by-field-before-displaying":34},route:{"which-route-the-firewall-uses-for-an-ip":44,_trc:30},reach:{_png:44,_trc:42},arp:{"filter-by-ip-or-range":50},log:{"filter-logs-by-field-before-displaying":56}};
   return A.r.filter(function(r){
     if(two||f.any||r.id==="_url")return true;var v=r.v,isS=v.src||v.saddr||v["src-ip"]||v.value&&v.field==="srcip",isD=v.dst&&r.id!=="_png"&&r.id!=="_trc"||v.daddr||v["dst-ip"]||v.value&&v.field==="dstip";
     return f.s?!isD:!isS;
   }).map(function(r,i){
-    var s=(base[r.id]||0)-i*.4+Math.min(qUse[r.id]||0,8)*2;for(var g in f.tg)s+=(up[g]||{})[r.id]||0;
+    var s=(base[r.id]||0)+(r.v.grp?20:0)-i*.4+Math.min(qUse[r.id]||0,8)*2;for(var g in f.tg)s+=(up[g]||{})[r.id]||0;
     if(!priv(tip)&&/^_(png|trc)$/.test(r.id))s+=9;if(!priv(tip)&&r.id==="filter-by-ip-or-range")s-=20;if(r.v.host)s+=3;if(/<[^>]+>/.test(actFull(r)))s-=14;
     return{r:r,s:s};
   }).sort(function(x,y){return y.s-x.s}).map(function(x){return x.r}).filter(function(r,i,A){
@@ -41,12 +41,12 @@ function qSel(txt,a,z){
   READ.spans(txt).forEach(function(p){if(p[0]<z&&p[1]>a){a=Math.min(a,p[0]);z=Math.max(z,p[1])}});
   var S=READ.note(txt.slice(a,z));if(!S.length){
     /* only the port line was selected: it belongs to the flow written around it */
-    if(/\b(ports?|portas?|sport|dport|tcp|udp|proto\w*)\b/i.test(txt.slice(a,z))&&/\d/.test(txt.slice(a,z)))return READ.note(txt).filter(function(f){return f.by>=a&&f.bx<=z&&!f.vl});
+    if(/\b(ports?|portas?|sport|dport|tcp|udp|proto\w*)\b/i.test(txt.slice(a,z))&&/\d/.test(txt.slice(a,z))||READ.groups(txt.slice(a,z)).length)return READ.note(txt).filter(function(f){return f.by>=a&&f.bx<=z&&!f.vl});
     return S;
   }
   /* what surrounds it (role, port, interface, the other end) comes second */
   READ.note(txt).forEach(function(f){
-    if(f.x>=z||f.y<=a)return;S.forEach(function(g){if([g.s,g.d,g.any].filter(Boolean).every(function(p){return p!==f.s&&p!==f.d&&p!==f.any}))return;for(var k in f.tg)g.tg[k]=1;if(!g.intf)g.intf=f.intf;if(g.any&&S.length===1&&(f.s===g.any||f.d===g.any)){g[f.s===g.any?"s":"d"]=g.any;g.any=""}});
+    if(f.x>=z||f.y<=a)return;S.forEach(function(g){if([g.s,g.d,g.any].filter(Boolean).every(function(p){return p!==f.s&&p!==f.d&&p!==f.any}))return;for(var k in f.tg)g.tg[k]=1;if(!g.intf)g.intf=f.intf;if(!g.group){g.group=f.group;g.server=f.server}if(g.any&&S.length===1&&(f.s===g.any||f.d===g.any)){g[f.s===g.any?"s":"d"]=g.any;g.any=""}});
     var n=flowName(f);if(!S.some(function(g){return flowName(g)===n}))S.push(f);
   });
   return S;

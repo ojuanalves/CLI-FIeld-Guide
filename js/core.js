@@ -6,6 +6,15 @@ var storeOk=true;
 var store={get:function(k){try{return JSON.parse(localStorage.getItem(NS+k))}catch(e){return null}},
   set:function(k,v){try{localStorage.setItem(NS+k,JSON.stringify(v));storeOk=true}catch(e){storeOk=false}return storeOk},
   del:function(k){try{localStorage.removeItem(NS+k)}catch(e){}}};
+/* what was saved only comes back in the shape the page expects: same fields, same kinds. Anything else starts clean */
+var kept=function(k,base){
+  var o=store.get(k),own=Object.prototype.hasOwnProperty,flag=function(x){return typeof x==="boolean"||typeof x==="number"};if(!o||typeof o!=="object")return base;
+  Object.keys(base).forEach(function(q){
+    if(!own.call(o,q))return;var a=o[q],b=base[q];
+    if(typeof b==="string"){if(typeof a==="string")base[q]=a.slice(0,2000)}else if(flag(b)){if(flag(a))base[q]=a}
+    else if(a&&typeof a==="object"&&!Array.isArray(a))Object.keys(a).forEach(function(n){var v=a[n];if(n==="__proto__")return;if(flag(v))b[n]=v;else if(v&&typeof v==="object")b[n]={on:!!v.on,v:typeof v.v==="string"?v.v.slice(0,2000):"",n:!!v.n}});
+  });return base},list=function(k){var o=store.get(k);return Array.isArray(o)?o.filter(function(x){return typeof x==="string"}):[]};
+/* names that come from outside are looked up in objects that inherit nothing */
 var esc=function(s){return String(s).replace(/[&<>"]/g,function(c){return{"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;"}[c]})};
 var ui=function(n){return '<svg class="ui" aria-hidden="true"><use href="#u-'+n+'"/></svg>'};
 var fi=function(n){return '<svg class="fi" aria-hidden="true"><use href="#'+n+'"/></svg>'};

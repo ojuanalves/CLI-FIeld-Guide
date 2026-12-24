@@ -34,7 +34,7 @@ function svExpr(v){return svL(v).map(svTok).filter(Boolean).join(" or ")}
 var FLG=[["tcp[13] & 2 != 0","SYN"],["tcp[tcpflags] & tcp-syn != 0 and tcp[tcpflags] & tcp-ack == 0",["SYN only (new session)","Só SYN (sessão nova)"]],["tcp[13] & 4 != 0","RST"],["tcp[tcpflags] & (tcp-syn|tcp-fin) != 0",["SYN or FIN (start and end)","SYN ou FIN (início e fim)"]]];
 var SF=["src","dst","host","port","proto","svc","flag","vlan","mac","raw"];
 function snNew(){return{f:{},pd:"any",rep:0,ssh:0,ifc:"",lvl:"4",cnt:"",ts:"l"}}
-var SN=store.get("sniffer");if(!SN||!SN.f)SN=snNew();
+var SN=kept("sniffer",snNew());
 if(SN.f.svc&&/ port /.test(SN.f.svc.v||"")){var o0=SVC.filter(function(s){return s[2]===SN.f.svc.v})[0];if(o0)SN.f.svc.v=o0[0];else delete SN.f.svc}
 var LIST=function(v){return v.split(/[\s,;]+/).filter(Boolean)};
 var isNet=function(x){var p=x.split("/");return p.length===2&&IPV.test(p[0])&&/^\d+$/.test(p[1])&&+p[1]<33};
@@ -165,12 +165,12 @@ var FX={
  w1:["No IP in the filter: every client that matches is printed, which can spike the CPU.","Sem IP no filtro: imprime todos os clientes que baterem e pode estourar a CPU."],
  wb:["Check the fields in red.","Confira os campos em vermelho."],
  wv:["IPv6 filters don't take the VDOM name, so it was left out.","Filtros IPv6 não aceitam o nome da VDOM, então ele ficou de fora."],
- ok:["Uses CPU for every packet printed. Run Stop debug when done.","Consome CPU a cada pacote impresso. Rode o Parar debug ao terminar."]
+ ok:["Uses CPU for every packet printed. When done, run `diagnose debug disable`.","Consome CPU a cada pacote impresso. Ao terminar, rode `diagnose debug disable`."]
 };
 var fx=function(k){return FX[k][/^(filP|w.|ok)$/.test(k)?L:0]};
 var FK=["vd","proto","addr","saddr","daddr","port","sport","dport"],PN={icmp:1,tcp:6,udp:17,gre:47,esp:50,ah:51,icmpv6:58,ospf:89,sctp:132};
 function flNew(){return{f:{},fn:1,ip:1,ts:1,cnt:""}}
-var FL=store.get("flow");if(!FL||!FL.f)FL=flNew();
+var FL=kept("flow",flNew());
 var ip2n=function(x){return x.split(".").reduce(function(a,b){return a*256+ +b},0)},n2ip=function(n){return[24,16,8,0].map(function(s){return Math.floor(n/Math.pow(2,s))%256}).join(".")};
 /* turns what was typed into the CLI value, or null when it is not valid */
 function flVal(k,v){
@@ -209,7 +209,7 @@ var flArm=0;
 function flPaint(){
   var r=$(".flw",main);if(!r)return;var s=flState(FL),i=$(".sn-i",r);
   $(".out code",r).innerHTML=flText(FL).split("\n").map(function(x){return hl(x,true)}).join("\n");
-  i.innerHTML=meter(s.lv)+"<span>"+(s.w.length?s.w.map(fx).join(" "):fx("ok"))+(flArm?' <button class="cb pri" data-w="force">'+t("anyway")+"</button>":"")+"</span>";i.classList.toggle("wn",!!s.w.length);
+  i.innerHTML=meter(s.lv)+"<span>"+(s.w.length?s.w.map(fx).join(" "):md(fx("ok")))+(flArm?' <button class="cb pri" data-w="force">'+t("anyway")+"</button>":"")+"</span>";i.classList.toggle("wn",!!s.w.length);
   $$("[data-ff]",r).forEach(function(e){e.classList.toggle("bad",!!e.value.trim()&&!flVal(e.dataset.ff,e.value))});
   var c=$("[data-fo]",r);c.classList.toggle("bad",!!c.value&&!/^\d+$/.test(c.value));
 }
@@ -250,7 +250,7 @@ var OB={
 var OBT={to:["Target","Destino"],opt:["Options","Opções"],optP:["Turn on only what you need. The rest stays at the FortiGate default.","Ative só o que precisar. O resto fica no padrão do FortiGate."],out:["Output","Saída"],rs:["Reset first"],vw:["Show settings"],
  ok:["Read only. The options stay set until reset or logout.","Só leitura. As opções ficam gravadas até o reset ou logout."],bad:["Check the fields in red.","Confira os campos em vermelho."],v6:["For IPv6 use `execute ping6` or `execute tracert6`.","Para IPv6, use `execute ping6` ou `execute tracert6`."],mtu:["The MTU test needs a size close to the limit: 1472 + 28 = 1500.","O teste de MTU precisa de um tamanho perto do limite: 1472 + 28 = 1500."]};
 function obNew(){return{to:"",f:{},g:{},rs:1,vw:0}}
-Object.keys(OB).forEach(function(k){var o=OB[k];o.k=k;o.s=store.get(o.st);if(!o.s||!o.s.f)o.s=obNew()});
+Object.keys(OB).forEach(function(k){var o=OB[k];o.k=k;o.s=kept(o.st,obNew())});
 var obBy=function(id){return OB[Object.keys(OB).filter(function(k){return OB[k].id===id})[0]]};
 function obOk(o,q,v){v=v.trim();return !v||(Array.isArray(q[3])?q[3].indexOf(v)>-1:q[3](v))}
 function obText(o,s){

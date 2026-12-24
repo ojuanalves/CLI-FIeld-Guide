@@ -13,6 +13,7 @@
      10.0.0.5.51000 -> 192.168.0.9.443            sniffer
      srcip=... srcport=... dstip=... dstport=...  logs
      origem 10.0.0.5, destino 192.168.0.9, porta 443
+     grupo GG_VPN, group "VPN Users" "AD-01"      the user group, and its LDAP server
      10[.]0[.]0[.]5                               addresses written so that they are not clickable
    And what fingers do in a hurry: 10 . 0. 0 .5, 10[.0[.0[.5, 10,0,0,5, 10..0.0.5, 010.000.000.005, 1O.0.0.5, 192 168 0 10,
    10 ponto 0 ponto 0 ponto 5, 10.0.0.5 : 443, 10.0.0.5/443, 443 / tcp, tpc 443, porta443, prota 443, orgem, detsino */
@@ -133,6 +134,30 @@ function cut(s){
   });
 }
 
+/* ---------- user group ----------
+   grupo GG_VPN, group: "VPN Users", CN=VPN Users,OU=TI,DC=acme,DC=local, and the end of iprope lookup: policy group "A" "LDAP server".
+   A name with the usual prefix (GG_, GRP-, SG_) needs no word in front. The place it takes becomes spaces, so nothing else is read inside it */
+var GW=/(^|[^\p{L}\d_-])(?:user[-_ ]?|ldap[-_ ]?|ad[-_ ]?)?(?:grupos?|groups?|grp|gurpo|gruop|memberof)(?![\p{L}\d_])[ \t]*(?:(?:do|de|no|in|of|the|o|ldap|ad|usuarios?|users?)[ \t]+)*[:=]?[ \t]*/giu,
+  GP=/(^|[^\p{L}\d_.\-"\\])((?:GG|GRP|GRUPO|SG|GL|DL|AD|LDAP)[-_][\p{L}\d][\p{L}\d_.\-]*)/gu,
+  DN=/^CN=([^,\n"]+)(?:,[ \t]*(?:CN|OU|DC|O)=[^,\n"]+)*/i,NOTG=/^(?:policy|politica|origem|destino|source|destination|ip|porta|port|id|por|para|com|sem|que|e|and|or|ou|is|was|foi|nao|not|vpn|ipsec|ssl|srcip|dstip|by|diag\w*|config)$/;
+function groups(s){
+  var G=[],m,w,q,o=s,hide=function(a,b){o=o.slice(0,a)+o.slice(a,b).replace(/[^\n]/g," ")+o.slice(b)};
+  /* the server: a second name in quotes, or "ldap SRV" near it */
+  var srv=function(at,g){var r=s.slice(at),k=/^[ \t]*,?[ \t]*(?:(?:no|on|at|in|via|do|from)[ \t]+)?(?:(?:ldap|radius|tacacs)?[-_ ]?(?:server|servidor|srv)|ldap|radius)?[ \t]*[:=]?[ \t]*(["'\u201c\u201d])([^"'\u201c\u201d\n]{1,60})["'\u201c\u201d]/i.exec(r)||/^[ \t]*,?[ \t]*(?:(?:no|on|at|in|via|do|from)[ \t]+)?(?:(?:ldap|radius|tacacs)[-_ ]?(?:server|servidor)?|(?:server|servidor)[-_ ](?:ldap|radius))[ \t]*[:=]?[ \t]*()([\p{L}][\p{L}\d_.\-]{1,60})/iu.exec(r);if(k){g.srv=k[2];g.y=at+k[0].length}};
+  GW.lastIndex=0;
+  while(m=GW.exec(s)){
+    var a=m.index+m[1].length,b=m.index+m[0].length,r=s.slice(b),n=0;w="";
+    if(q=/^(["'\u201c\u201d])([^"'\u201c\u201d\n]{1,120})["'\u201c\u201d]/.exec(r)){w=q[2];n=q[0].length}
+    else if(q=DN.exec(r)){w=q[1];n=q[0].length}
+    else if((q=/^[\p{L}\d][\p{L}\d_.\-@\\]*/u.exec(r))&&(q[0]=q[0].replace(/[.\-]+$/,""))&&/\p{L}/u.test(q[0])&&!NOTG.test(flat(q[0]))&&!keyOf(flat(q[0]))&&!IPV.test(q[0])){w=q[0];n=w.length}
+    if(!w)continue;if(q=DN.exec(w))w=q[1];
+    var g={v:w.replace(/^.*\\/,"").trim(),srv:"",x:a,y:b+n};
+    srv(g.y,g);hide(g.x,g.y);G.push(g);GW.lastIndex=g.y;
+  }
+  GP.lastIndex=0;while(m=GP.exec(o)){var h={v:m[2].replace(/[.\-]+$/,""),srv:"",x:m.index+m[1].length,y:m.index+m[0].length};srv(h.y,h);hide(h.x,h.y);G.push(h)}
+  G.sort(function(p,n){return p.x-n.x});return{s:o,g:G};
+}
+
 /* ---------- 2. meaning ---------- */
 /* loose numbers after the last address: [port], [source port, port], and the protocol number at the end */
 function places(N,sport){
@@ -180,11 +205,11 @@ function reply(f){return f.tight&&f.s&&f.d&&(+f.sport<1024||KNOWN[f.sport])&&+f.
 
 /* one line typed in the search: at most one flow, and the words that are left */
 function query(q){
-  var T=roles(cut(q)),I=T.filter(function(t){return t.k==="ip"});if(!I.length)return null;
+  var gr=groups(q),T=roles(cut(gr.s)),I=T.filter(function(t){return t.k==="ip"});if(!I.length)return null;
   var A=I[0],B=I[1],two=!!B,o=attrs(T),i1=T.indexOf(B),mid=[],end=[],words=[],flip=two&&(A.role==="d"&&!A.arrow||B.role==="s");
   T.forEach(function(t,i){
     if(t.k==="num"&&!t.at)(two&&i>T.indexOf(A)&&i<i1?mid:end).push(t.v);
-    else if(t.k==="word"&&!(/^(diag\w*|firewall|lookup)$/.test(t.l)&&/iprope/i.test(q)))words.push(t.v);
+    else if(t.k==="word"&&!(/^(diag\w*|firewall|lookup|policy)$/.test(t.l)&&/iprope/i.test(q)))words.push(t.v);
     else if(!two&&(t.k==="key"&&!t.w&&t.r&&!t.a||t.k==="proto"&&!/^(tcp|udp)$/.test(t.v)||t.name==="telnet"))words.push(t.raw);
   });
   if(!two){if(o.proto&&!/^(tcp|udp)$/.test(o.proto))o.proto="";if(T.some(function(t){return t.name==="telnet"})&&o.port==="23"){o.port="";o.proto=""}}
@@ -195,7 +220,7 @@ function query(q){
   if(port&&port!==named&&!T.some(function(t){return t.k==="proto"||t.sure||t.pair})&&own&&!p.proto)proto=proto&&T.some(function(t){return t.name})?proto:p.proto;
   words=words.concat(mid.slice(1),p.rest);if(/^(icmp|gre|esp)$/.test(proto))port=sport="";
   if(flip){I=[B,A].concat(I.slice(2));if(A.port||B.port){port=A.port;sport=B.port}}
-  return{ips:I.map(function(t){return{ip:t.ip,mask:t.mask}}),sport:none(sport),port:none(port),proto:proto,intf:o.intf,words:words};
+  return{ips:I.map(function(t){return{ip:t.ip,mask:t.mask}}),sport:none(sport),port:none(port),proto:proto,intf:o.intf,group:gr.g.length?gr.g[0].v:"",server:gr.g.length?gr.g[0].srv:"",words:words};
 }
 
 /* what the note is about, to put the right command first */
@@ -220,7 +245,7 @@ function note(txt){
   var F=[],at=0;
   txt.split(/(\n[ \t]*\n)/).forEach(function(b,n){
     if(n%2){at+=b.length;return}
-    var T=roles(cut(b)),M=[],c=null,last=null;
+    var gr=groups(b),T=roles(cut(gr.s)),M=[],c=null,last=null;
     T.forEach(function(t,i){
       if(t.k!=="ip")return;var ip=t.ip+t.mask,r=t.role;
       if(!r&&c&&c.s&&!c.d&&last.line===t.line)r="d";
@@ -250,7 +275,9 @@ function note(txt){
       if(reply(f)){var s=f.s;f.s=f.d;f.d=s;s=f.sport;f.sport=f.port;f.port=s;f.intf=""}
       if(f.g&&!f.d){f.any=f.s;f.s=""}
       if(/^(icmp|gre|esp)$/.test(f.proto))f.port=f.sport="";else if(!/^(tcp|udp)$/.test(f.proto))f.proto="";
-      F.push({s:f.s,d:f.d,any:f.any,port:f.port,sport:f.sport,proto:f.proto,intf:f.intf,tg:tg,df:f.df,x:f.x,y:f.y,bx:at,by:at+b.length,k:[f.s,f.d,f.any,f.port,f.sport].join()});
+      /* the group written with this flow, or the only one of the block */
+      var gx=T[from[k]]?T[from[k]].x:0,gy=k+1<M.length?T[from[k+1]].x:b.length,ls=b.lastIndexOf("\n",gx)+1,g=gr.g.filter(function(z){return z.x>=(k?ls:0)&&z.x<gy})[0]||gr.g[0];
+      F.push({group:g?g.v:"",server:g?g.srv:"",s:f.s,d:f.d,any:f.any,port:f.port,sport:f.sport,proto:f.proto,intf:f.intf,tg:tg,df:f.df,x:f.x,y:f.y,bx:at,by:at+b.length,k:[f.s,f.d,f.any,f.port,f.sport].join()});
     });
     at+=b.length;
   });
@@ -265,12 +292,12 @@ function vlans(s){
   return R;
 }
 /* where each address is */
-function spans(s){return cut(s).filter(function(t){return t.k==="ip"}).map(function(t){return[t.x,t.y]})}
+function spans(s){var I=cut(s).filter(function(t){return t.k==="ip"}).map(function(t){return[t.x,t.y]});return I.length?I.concat(groups(s).g.map(function(g){return[g.x,g.y]})):I}
 /* the same text, with every address written the right way */
 function refang(s){var o="",p=0;cut(s).forEach(function(t){if(t.k!=="ip"||!t.df)return;o+=s.slice(p,t.x)+t.ip+t.mask+(t.port?":"+t.port:"");p=t.y});return o+s.slice(p)}
 /* private and shared ranges; and the ones that have no owner to look up */
 function priv(ip){return /^(10\.|192\.168\.|172\.(1[6-9]|2\d|3[01])\.|100\.(6[4-9]|[7-9]\d|1[01]\d|12[0-7])\.)/.test(ip)}
 function pub(ip){return !priv(ip)&&!/^(0|127|22[4-9]|23\d|24\d|25[0-5])\.|^169\.254\.|^192\.0\.[02]\.|^198\.(1[89]|51\.100)\.|^203\.0\.113\./.test(ip)}
-return{query:query,note:note,vlans:vlans,refang:refang,spans:spans,priv:priv,pub:pub,ip:IPV,iface:IFACE,pnum:PNUM};
+return{query:query,note:note,vlans:vlans,groups:function(s){return groups(s).g},refang:refang,spans:spans,priv:priv,pub:pub,ip:IPV,iface:IFACE,pnum:PNUM};
 })();
 var IPV=READ.ip;

@@ -9,10 +9,7 @@ var CX={
  pre:["Before the upgrade"],post:["After the upgrade"],drop:["Drop the file here, or select it","Solte o arquivo aqui, ou selecione"],paste:["You can also paste the text with Ctrl+V","Também dá para colar o texto com Ctrl+V"],
  priv:["The files are read in this browser. They are not sent or saved.","Os arquivos são lidos neste navegador. Não são enviados nem salvos."],
  sw:["Swap the two files","Trocar os dois arquivos"],smp:["Try with a sample"],clr:["Clear"],rm:["Remove file","Remover arquivo"],
- crit:["Critical"],look:["Worth a look"],chk:["Checks compared"],
- sum4:["Something that worked before the upgrade is not the same now. Affected: {a}. Details below.","Algo que funcionava antes do upgrade não está igual agora. Afetado: {a}. Detalhes abaixo."],
- sum2:["What was up is still up. A few values changed and deserve a quick look.","O que estava no ar continua no ar. Alguns valores mudaram e merecem uma olhada."],
- sum0:["The files have commands in common, but none that this page analyzes.","Os arquivos têm comandos em comum, mas nenhum que esta página analisa."],
+ crit:["Critical"],look:["Worth a look"],chk:["checks","verificações"],
  noneP:["In the checks compared, nothing that was up in the first file is down in the second.","Nas verificações comparadas, nada que estava no ar no primeiro arquivo caiu no segundo."],
  left:["Left out because they always change: version, build, uptime, clocks, counters and sessions still climbing back. Policies and objects are compared only when both files have the whole config.","Ficaram de fora porque sempre mudam: versão, build, uptime, horários, contadores e sessões ainda voltando a subir. Políticas e objetos só são comparados quando os dois arquivos têm a configuração inteira."],
  cmp:["checks compared","verificações comparadas"],only:["Not in both files, so not compared: ","Não estão nos dois arquivos, então não foram comparadas: "],
@@ -38,6 +35,8 @@ function cmpParse(raw){
   raw=raw.replace(/\x1b\[[0-9;?]*[A-Za-z]/g,"").replace(/--More--\s*/g,"").replace(/[^\n]\x08/g,"").replace(/[\x08\x07]/g,"").replace(/\r+\n/g,"\n").replace(/\r/g,"\n");
   var stage=/##\s*BEFORE THE UPGRADE/.test(raw)?"pre":/##\s*AFTER THE UPGRADE/.test(raw)?"post":"";
   raw.split("\n").forEach(function(l){
+    /* prompts, commands and titles are short. A longer line is output, and is cut so that a damaged file cannot freeze the page */
+    if(l.length>600){if(cur)S[cur]=(S[cur]||"")+l.slice(0,600)+"\n";return}
     var m=/^\s*([\w.\-]*(?: \([^)]*\)){0,2}) ?[#$] ?(.*)$/.exec(l),x=m?m[2]:l,h=/^\s*#+\s*(.+?)\s*-{4,}\s*$/.exec(x)||/^\s*##\s*(.+?)\s*-{4,}\s*$/.exec(l);
     if(h){cur=T[h[1].toLowerCase()]||"";return}
     if(m&&/^\s*(get|diag|exec|show|config|end|exit|next|edit|set)/.test(x)||!m&&/^(get|diagnose|execute|show) [\w -]+$/.test(l)&&cmpCmd(l)){cur=cmpCmd(x)||"";if(m&&m[1]&&!host)host=m[1].replace(/ \(.*/,"");if(cur)S[cur]=S[cur]||"";return}
@@ -211,16 +210,12 @@ function cmpOut(){
   var row=function(f){var a=f[2]===cx("gone"),b=f[3]===cx("gone");return '<li class="fd l'+(f[0]===2?4:2)+'" data-ar="'+cmpArea(f)+'"><h4>'+esc(f[1])+'</h4><div class="fd-c"><pre class="was'+(a?" nil":"")+'">'+esc(f[2])+'</pre><pre class="bad'+(b?" nil":"")+'">'+esc(f[3])+"</pre></div><p>"+md(f[4][L])+(f[5]&&CMD[f[5]]?' <a href="#'+f[5]+'">'+CMD[f[5]].t[0]+"</a>":"")+"</p></li>"};
   /* the summary: verdict, counts, and one chip for each area that was in both files */
   var ar=CPA.map(function(z){var f=R.F.filter(function(q){return cmpArea(q)===z[0]});return{n:z[0],c:f.filter(function(q){return q[0]===2}).length,w:f.filter(function(q){return q[0]===1}).length,on:f.length||z[1].split(" ").some(function(k){return R.both.indexOf(k)>-1})}}).filter(function(z){return z.on}),
-   hit=ar.filter(function(z){return z.c}),lv=!R.both.length?0:C.length?4:W.length?2:1,n=C.length+W.length,
-   head=!lv?"Nothing to compare":lv===4?(C.length===1?"1 critical difference":C.length+" critical differences"):lv===2?"Nothing critical, "+W.length+" to check":"All good",
-   names=hit.map(function(z){return z.n}).join(", "),
-   say=!lv?cx("sum0"):lv===4?cx("sum4").replace("{a}",names):lv===2?cx("sum2"):cx("noneP");
-  return '<div class="cp-r"><section class="cp-s l'+(lv||1)+(lv?"":" off")+'" aria-live="polite"><i class="cp-o">'+ui(lv===1?"check":lv?"alert":"minus")+'</i><div class="cp-t"><strong>'+head+"</strong><p>"+esc(say)+"</p></div>"+
-    '<div class="cp-k"><span><b'+(C.length?' class="l4"':"")+">"+C.length+"</b>"+CX.crit[0]+'</span><span><b'+(W.length?' class="l2"':"")+">"+W.length+"</b>"+CX.look[0]+'</span><span><b>'+R.both.length+"</b>"+CX.chk[0]+"</span></div>"+
-    '<div class="cp-a">'+ar.map(function(z){var l=z.c?4:z.w?2:1,x=ui(l===1?"check":l===4?"x":"minus")+z.n+(z.c+z.w?"<b>"+(z.c+z.w)+"</b>":"");return l===1?'<span class="l1">'+x+"</span>":'<button class="l'+l+'" data-cp="go" data-ar="'+z.n+'">'+x+"</button>"}).join("")+"</div>"+
-    '<div class="cp-h"><span>'+(A.o.host||B.o.host?esc(B.o.host||A.o.host)+", ":"")+vs(A.o)+" \u2192 "+vs(B.o)+"</span>"+(n?'<button class="mini" data-cp="nt" title="'+t("sendN")+'" aria-label="'+t("sendN")+'">'+ui("sticky-note")+'</button><button class="btn on" data-cp="copy">'+ui("copy")+"<span>"+CX.cp[0]+"</span></button>":"")+"</div></section>"+
+   hit=ar.filter(function(z){return z.c+z.w}),lv=!R.both.length?0:C.length?4:W.length?2:1,n=C.length+W.length,
+   head=!lv?"Nothing to compare":lv===4?C.length+" critical difference"+(C.length>1?"s":""):lv===2?"Nothing critical, "+W.length+" to check":"All good",ho=B.o.host||A.o.host;
+  return '<div class="cp-r"><section class="cp-s l'+(lv||1)+(lv?"":" off")+'" aria-live="polite"><i class="cp-o">'+ui(lv===1?"check":lv?"alert":"minus")+'</i><div class="cp-t"><strong>'+head+"</strong><span>"+(ho?esc(ho)+", ":"")+vs(A.o)+" \u2192 "+vs(B.o)+(lv?", "+R.both.length+" "+cx("chk"):"")+"</span></div>"+
+    (n?'<div class="cp-a">'+hit.map(function(z){return '<button class="l'+(z.c?4:2)+'" data-cp="go" data-ar="'+z.n+'">'+z.n+"<b>"+(z.c+z.w)+"</b></button>"}).join("")+'</div><div class="cp-h"><button class="mini" data-cp="nt" title="'+t("sendN")+'" aria-label="'+t("sendN")+'">'+ui("sticky-note")+'</button><button class="mini" data-cp="copy" title="'+CX.cp[0]+'" aria-label="'+CX.cp[0]+'">'+ui("copy")+"</button></div>":"")+"</section>"+
     (CP.inv?'<p class="cp-n">'+cx("inv")+"</p>":"")+(B.o.up!==null&&B.o.up<20&&R.F.length?'<p class="cp-n warnl">'+cx("soon").replace("{m}",B.o.up)+"</p>":"")+
-    (C.length?'<h3 class="cp-d">'+CX.crit[0]+'</h3><ul class="fds">'+C.map(row).join("")+"</ul>":"")+
+    (C.length?'<ul class="fds">'+C.map(row).join("")+"</ul>":"")+
     (W.length?'<details class="cp-w"><summary>'+ui("chevron-down")+CX.look[0]+" ("+W.length+')</summary><ul class="fds">'+W.map(row).join("")+"</ul></details>":"")+
     '<p class="cp-f">'+cx("left")+(R.raw.length?" "+cx("raw")+R.raw.map(function(k){return SPI[k][1]}).join(", ")+".":"")+(R.one.length?" "+cx("only")+R.one.map(function(k){return SPI[k][1]}).join(", ")+".":"")+"</p></div>";
 }
@@ -253,6 +248,8 @@ main.addEventListener("click",function(e){
   else if(a==="clr"){CP.f=[null,null];cmpDraw()}
   else if(a==="sw"){CP.f.reverse();CP.keep=true;cmpDraw()}
   else if(a==="nt")nAdd("Upgrade compare",cmpText());
-  else if(a==="copy"){said(cmpText(),t("copied"));b.innerHTML=ui("check")+"<span>"+t("copied")+"</span>";setTimeout(function(){b.innerHTML=ui("copy")+"<span>"+CX.cp[0]+"</span>"},1300)}
+  else if(a==="copy"){said(cmpText(),t("copied"));b.innerHTML=ui("check");setTimeout(function(){b.innerHTML=ui("copy")},1300)}
   else if(a==="smp"){var s=function(k){return SNAP.sample.map(function(i){return SNAP.cases[i].l.map(function(l){return Array.isArray(l)?l[k]:l}).join("\n")}).join("\n")};cmpSet(0,"pre.txt",s(0));cmpSet(1,"post.txt",s(1));cmpDraw()}
 });
+/* the light on the glass goes with the pointer */
+main.addEventListener("pointermove",function(e){var s=e.pointerType==="mouse"&&e.target.closest(".cp-s");if(!s)return;var r=s.getBoundingClientRect();s.style.setProperty("--mx",(e.clientX-r.left).toFixed(0)+"px");s.style.setProperty("--my",(e.clientY-r.top).toFixed(0)+"px")},{passive:true});

@@ -1,7 +1,6 @@
 /* top bar and side menu width */
 "use strict";
 /* ---------- bar ---------- */
-$("#b-stop").onclick=function(){said("diagnose debug disable\ndiagnose debug reset",t("stopC"))};
 function theme(x){document.documentElement.dataset.theme=x;$("#b-theme").innerHTML=ui(x==="dark"?"sun":"moon");var m=$('meta[name=theme-color]');if(m)m.content=getComputedStyle(document.documentElement).getPropertyValue("--bg").trim()}
 $("#b-theme").onclick=function(){
   var de=document.documentElement,x=de.dataset.theme==="dark"?"light":"dark";store.set("theme",x);
@@ -52,6 +51,6 @@ function all(){
   $$("[data-t]").forEach(function(e){e.textContent=t(e.dataset.t)});
   $$("[data-tt]").forEach(function(e){e.title=t(e.dataset.tt);e.setAttribute("aria-label",t(e.dataset.tt))});
   slimT();$("#b-lang").textContent=L?"BR":"EN";greet();Q.setAttribute("aria-label",t("search"));
-  nB.title=t("notes")+" (N)";nB.setAttribute("aria-label",t("notes"));$("#b-stop").setAttribute("aria-label",t("stop"));
+  nB.title=t("notes")+" (N)";nB.setAttribute("aria-label",t("notes"));
   drawNav();drawNotes();render(view!==null);if(!box.hidden)draw();
 }
