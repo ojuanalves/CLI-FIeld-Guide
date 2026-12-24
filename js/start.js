@@ -6,15 +6,15 @@ fonts:[
  "fonts/geist-mono.woff2?v=684ad5b5"],
 styles:[
  "css/fonts.css?v=3661c72a",
- "css/page.css?v=a5e5b600",
+ "css/page.css?v=9e519f67",
  "css/notes.css?v=fea12606",
  "css/topology.css?v=e19ba5a7",
  "css/welcome.css?v=1c71b597"],
 /* the page itself: symbols, robot, bar, first notice, and the layout that joins them */
 parts:[
- "page/symbols.js?v=4eb0fe06",
+ "page/symbols.js?v=2ea3f4fc",
  "page/robot.js?v=71cc4313",
- "page/bar.js?v=8861cdcf",
+ "page/bar.js?v=75fd3efa",
  "page/notice.js?v=33933557",
  "page/layout.js?v=a0cce329"],
 /* commands of each menu, then what makes the page work */
@@ -29,7 +29,7 @@ scripts:[
  "commands/examples.js?v=fddd4f33",
  "js/core.js?v=bde52307",
  "icons/menu.js?v=2128bdf3",
- "js/text.js?v=75bebd94",
+ "js/text.js?v=d4307578",
  "js/reader.js?v=4cd3229c",
  "js/commands.js?v=ea6142bc",
  "js/topology.js?v=abde06e6",
@@ -42,14 +42,14 @@ scripts:[
  "js/bubble.js?v=477ebe43",
  "js/actions.js?v=4ebb68da",
  "js/search.js?v=4a6bd657",
- "js/bar.js?v=84b9a763",
+ "js/bar.js?v=703890e1",
  "js/robot.js?v=7a1ebca0",
- "js/glass.js?v=78cf43ec",
+ "js/glass.js?v=587d4224",
  "js/welcome.js?v=642c8abd",
  "js/idle.js?v=3237284c"],
 last:"icons/topics.js?v=27c56977"};
 /* theme, menu width and first notice are settled before anything is drawn */
-try{document.documentElement.dataset.theme=JSON.parse(localStorage.getItem("fgcli:theme"))||"dark";var w=+JSON.parse(localStorage.getItem("fgcli:side"));if(w)document.documentElement.style.setProperty("--side","min("+w+"px,36vw)")}catch(e){}
+try{document.documentElement.dataset.theme=JSON.parse(localStorage.getItem("fgcli:theme"))||"dark";var w=+JSON.parse(localStorage.getItem("fgcli:side"));if(w)["--side","--sw"].forEach(function(k){document.documentElement.style.setProperty(k,"min("+w+"px,36vw)")});if(JSON.parse(localStorage.getItem("fgcli:slim")))document.documentElement.classList.add("slim")}catch(e){}
 try{if(!localStorage.getItem("fgcli:ok"))document.documentElement.classList.add("gated")}catch(e){document.documentElement.classList.add("gated")}
 /* what is seen comes first, the rest arrives while it is being drawn */
 document.write(

@@ -39,7 +39,7 @@ var T={
  swap:["Swap source and destination","Inverter origem e destino"], close:["Close","Fechar"], reset:["Clear fields","Limpar campos"], proto:["Protocol","Protocolo"],
  newN:["New note","Nova nota"], note:["Note","Nota"], np:["Type anything: tickets, IPs, outputs. It is saved as you type.","Digite qualquer coisa: chamados, IPs, saídas. Salva enquanto você digita."],
  saved:["Encrypted in this browser","Criptografado neste navegador"], nosave:["This browser is blocking storage. Download the note to keep it.","O navegador está bloqueando o armazenamento. Baixe a nota para não perder."],
- dl:["Download as .txt","Baixar em .txt"], delN:["Delete note","Excluir nota"], nDel:["Note deleted","Nota excluída"], menu:["Open menu","Abrir menu"], optional:["optional","opcional"],
+ dl:["Download as .txt","Baixar em .txt"], delN:["Delete note","Excluir nota"], nDel:["Note deleted","Nota excluída"], menu:["Open menu","Abrir menu"], sideH:["Hide menu","Esconder menu"], sideS:["Show menu","Mostrar menu"], optional:["optional","opcional"],
  mvN:["Move note (arrow keys work too)","Mover nota (as setas também funcionam)"], rz:["Drag to resize. Double-click to reset.","Arraste para redimensionar. Duplo clique volta ao padrão."],
  level:["Impact","Impacto"],
  hkA:["<kbd>Enter</kbd> copies, <kbd>Ctrl</kbd> shows details",""], hkB:["Hold <kbd>Ctrl</kbd> for details",""],

@@ -698,3 +698,24 @@ html:not(.glass-on) .bc{border-radius:15px;background:color-mix(in srgb,var(--ra
 .nav .fi,.sub .fi{margin-block:-1px}
 /* window without focus or tab hidden (js/idle.js) */
 .idle *,.idle *::before,.idle *::after{animation-play-state:paused!important}
+/* hide and show the side menu. Below 1021 px the menu is a drawer, and the button in the bar opens it */
+.b-side{margin-left:auto}
+.pill .b-side,.pill .b-side[aria-expanded=true]{background:none;color:var(--muted)}
+.pill .b-side:hover{background:color-mix(in srgb,var(--strong) 9%,transparent)}
+.pill .b-side:hover{color:var(--strong)}
+.b-side .ui,#b-menu .ui{width:19px;height:19px}
+@media (max-width:1020px){.b-side{display:none}}
+@media (min-width:1021px){
+.brand{min-width:0}
+.brand>span{overflow:hidden;text-overflow:ellipsis}
+.brand.hot>span{overflow:visible}
+.p-brand{padding-right:6px}
+.side,.fade.fs{transition:transform .36s cubic-bezier(.3,.9,.3,1),visibility 0s}
+html.slim{--side:0px!important}
+.slim .side,.slim .fade.fs{width:var(--sw,244px);transform:translateX(-101%);visibility:hidden;transition:transform .36s cubic-bezier(.3,.9,.3,1),visibility 0s .36s}
+.slim .rz{display:none}
+/* the button stays where it is, under the pointer */
+.slim .bar{grid-template-columns:calc(var(--sw,244px) - 8px) minmax(180px,1fr) auto}
+.fade.fm{transition:left .36s cubic-bezier(.3,.9,.3,1)}
+.rs .fade.fm{transition:none}
+}

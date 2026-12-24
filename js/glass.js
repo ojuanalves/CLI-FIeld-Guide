@@ -156,7 +156,7 @@ function rgb(c){var t=document.createElement("canvas");t.width=t.height=1;var q=
 var pills=[],pb=null;
 function measure(){
   var st=getComputedStyle(root),dark=root.dataset.theme!=="light",sd=side.getBoundingClientRect();
-  colors={bg:st.getPropertyValue("--bg").trim(),side:st.getPropertyValue("--side-bg").trim(),sw:innerWidth>1020?sd.width:0,dark:dark};colors.b=rgb(colors.bg);colors.g=dark?[.115,.155,.185]:[1,1,1];
+  colors={bg:st.getPropertyValue("--bg").trim(),side:st.getPropertyValue("--side-bg").trim(),sw:innerWidth>1020?Math.max(0,sd.right):0,dark:dark};colors.b=rgb(colors.bg);colors.g=dark?[.115,.155,.185]:[1,1,1];
   pillsNow();collect();kick(0);
 }
 function pillsNow(){
