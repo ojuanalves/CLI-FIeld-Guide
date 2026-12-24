@@ -1,0 +1,99 @@
+/* notes, their menus and the bubble */
+@keyframes gpin{from{opacity:0;scale:.94}}
+@keyframes popin{from{opacity:0;transform:scale(.94)}}
+@keyframes qbn{0%,84%,100%{transform:none}88%{transform:rotate(-11deg)}93%{transform:rotate(9deg)}}
+@keyframes qbin{from{transform:translateY(-6px) scale(.86);opacity:0}}
+.ipr .note{margin-bottom:0}
+.note{margin-top:12px!important;font-size:12px;line-height:1.5;color:var(--muted);padding-left:10.5px;border-left:2px solid var(--line2)}
+/* notes: a sticky note that can be moved and resized */
+.notes{--ink2:color-mix(in srgb,var(--strong) 72%,transparent);position:fixed;top:62px;right:14px;width:320px;height:320px;z-index:44;display:flex;flex-direction:column;border-radius:18px;border:1px solid color-mix(in srgb,var(--note) 70%,var(--strong));background:color-mix(in srgb,var(--note) 94%,transparent);-webkit-backdrop-filter:blur(24px) saturate(1.6);backdrop-filter:blur(24px) saturate(1.6);box-shadow:0 26px 60px -20px var(--shade);opacity:0;transform:scale(.9);transform-origin:80% 0;visibility:hidden;transition:transform .16s ease-in,opacity .16s ease-in,visibility 0s .16s}
+.notes.open{opacity:1;transform:none;visibility:visible;transition:transform .32s var(--ease),opacity .18s,visibility 0s}
+.notes.still{transition:none}
+.notes.mv,.notes.mv *{cursor:grabbing!important}
+.notes .mini{flex:none;color:var(--ink2)}
+.notes .mini:hover{background:color-mix(in srgb,var(--strong) 12%,transparent);color:var(--strong)}
+.notes textarea{flex:1;min-height:0;margin:0;padding:10px 18px 6px;border:0;background:none;resize:none;font:400 12.5px/1.65 var(--mono);color:var(--strong);outline:0;scrollbar-width:thin;scrollbar-color:color-mix(in srgb,var(--strong) 30%,transparent) transparent}
+.notes textarea::placeholder{color:var(--ink2);opacity:1}
+@media (hover:none){.notes textarea{font-size:14px}}
+@media print{.notes{display:none}}
+.gl2.gn{z-index:44}
+.glass-on .notes{background:none;-webkit-backdrop-filter:none;backdrop-filter:none;border-color:transparent}
+/* notes */
+.notes{border-radius:21px;background:color-mix(in srgb,var(--note) 74%,transparent)}
+.nts{position:fixed;inset:0;z-index:44;pointer-events:none}
+.nts .notes{right:14px;transform-origin:50% 0;visibility:visible}
+.nts.open .notes.in{opacity:1;transform:none;pointer-events:auto;transition:transform .32s var(--ease),opacity .18s}
+.nts:not(.open) .notes{visibility:hidden}
+.glass-on .notes:not(.lq){background:color-mix(in srgb,var(--note) 90%,transparent);-webkit-backdrop-filter:blur(24px);backdrop-filter:blur(24px);border-color:color-mix(in srgb,var(--note) 70%,var(--strong))}
+.nn{min-width:0;padding:0 4px;font-size:13px;font-weight:600;line-height:28px;color:var(--strong);text-align:center;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.notes .nt .mini{width:24px;height:24px;border-radius:50%;transition:box-shadow .15s,background .15s}
+.notes .nt .mini .ui{width:14px;height:14px}
+.notes .nt .mini:hover:not(:disabled),.notes .nt .mini:focus-visible{outline:0;background:color-mix(in srgb,var(--strong) 9%,transparent);box-shadow:inset 0 0 0 1.2px color-mix(in srgb,var(--strong) 55%,transparent)}
+.notes .nt .mini:disabled{opacity:.36;cursor:default}
+.notes .nt [data-x=del],.notes .nt [data-x=del]:hover{color:var(--del)}
+.notes .nt [data-x=del]:hover:not(:disabled),.notes .nt [data-x=del]:focus-visible{background:color-mix(in srgb,var(--del) 13%,transparent);box-shadow:inset 0 0 0 1.2px var(--del)}
+.notes textarea{padding-bottom:40px;text-shadow:0 0 7px color-mix(in srgb,var(--note) 85%,transparent)}
+.notes{--ink2:color-mix(in srgb,var(--strong) 80%,transparent)}
+.qb{position:absolute;z-index:3;height:34px;max-width:calc(100% - 12px);padding:0 13px 0 5px;border-radius:17px;display:flex;align-items:center;gap:7px;font:500 12px/1 var(--mono,"Geist Mono",monospace);color:var(--ink,inherit);white-space:nowrap;background:color-mix(in srgb,var(--note) 26%,var(--side-bg));border:1px solid color-mix(in srgb,var(--teal) 70%,transparent);box-shadow:0 8px 20px -6px var(--shade),0 0 0 3px color-mix(in srgb,var(--teal) 14%,transparent);animation:qbin .26s cubic-bezier(.3,1.4,.5,1)}
+.qb[hidden]{display:none}
+.qb span{overflow:hidden;text-overflow:ellipsis}
+.qb:hover{filter:brightness(1.08)}
+.qb svg{flex:none;width:24px;height:24px;animation:qbn 5s 1s infinite}
+.pop{position:fixed;z-index:70;min-width:190px;padding:6px;border-radius:16px;border:1px solid var(--line2);background:color-mix(in srgb,var(--raise) 90%,transparent);-webkit-backdrop-filter:blur(22px) saturate(1.7);backdrop-filter:blur(22px) saturate(1.7);box-shadow:0 22px 50px -16px var(--shade),inset 0 1px 0 var(--rim2);font-size:12.5px;animation:popin .18s var(--ease)}
+.pop .ui{width:14px;height:14px;color:var(--muted)}
+.pop p{margin:0;padding:6px 10px 5px;font-size:12px;font-weight:600;color:var(--muted);overflow-wrap:anywhere}
+.pop.qa{width:min(330px,calc(100vw - 16px))}
+@media (hover:none){.notes textarea{font-size:16px}}
+@media print{.pop{display:none!important}}
+/* floating menus: clear glass with a bent rim */
+.pop{border:0;border-radius:15px;background:color-mix(in srgb,var(--raise) 58%,transparent);-webkit-backdrop-filter:blur(9px) saturate(1.7);backdrop-filter:blur(9px) saturate(1.7);box-shadow:0 18px 44px -16px var(--shade),inset 0 1px 10px -5px var(--shine)}
+.pop.lens{backdrop-filter:blur(4px) url(#lens) blur(2px) saturate(1.7)}
+.pop::after{content:"";position:absolute;inset:0;border-radius:inherit;padding:1px;pointer-events:none;background:linear-gradient(125deg,var(--rim),var(--rim2) 34%,var(--rim2) 66%,var(--rim));-webkit-mask:linear-gradient(#000 0 0) content-box exclude,linear-gradient(#000 0 0);mask:linear-gradient(#000 0 0) content-box exclude,linear-gradient(#000 0 0)}
+.pop.mn{min-width:0;width:164px;padding:5px;font-size:12px}
+.pop.mn .ui{width:13px;height:13px;color:inherit;opacity:.82}
+.pop.mn p{padding:4px 8px}
+.pop.mn .cs{gap:0;justify-content:space-between;padding:8px 8px 5px;margin-top:4px;border-top-color:color-mix(in srgb,var(--strong) 14%,transparent)}
+.pop.mn .cs button{width:13px;height:13px}
+.pop.mn .cs button.on{box-shadow:0 0 0 1.5px var(--raise),0 0 0 3px var(--k)}
+/* bubble */
+.pop{padding:0;min-width:0;overflow:hidden;animation:none;will-change:left,top,width,height}
+.pop.bye{pointer-events:none}
+.pop:focus{outline:0}
+.pop.qa{width:min(330px,calc(100vw - 16px))}
+.pop.mn{padding:0;width:164px}
+.pop.mn .pin{min-width:0;padding:5px}
+.qb{transition:opacity .16s}
+.qb.away{opacity:0;pointer-events:none}
+.pop.tx{width:150px}
+.nv{position:absolute;left:0;top:0;height:100%;overflow:hidden;box-sizing:border-box;padding:10px 18px 40px;font:400 12.5px/1.65 var(--mono);font-variant-ligatures:none;color:var(--strong);white-space:pre-wrap;overflow-wrap:break-word;pointer-events:none}
+.notes textarea{font-variant-ligatures:none;tab-size:8}
+.nv{tab-size:8}
+.notes.fmt textarea{color:transparent;caret-color:var(--strong);text-shadow:none}
+.notes.fmt textarea::selection{color:transparent;background:color-mix(in srgb,var(--teal) 42%,transparent)}
+@media (hover:none){.nv{font-size:16px}}
+/* menus: the same glass as the notes, drawn by the layer below them. Without it, a plain blur */
+.pop{border-radius:13px;overflow:hidden;background:color-mix(in srgb,var(--raise) 66%,transparent);-webkit-backdrop-filter:blur(14px) saturate(1.6);backdrop-filter:blur(14px) saturate(1.6);animation:popin .18s var(--ease);will-change:auto}
+.pop.now{animation:none}
+.pop.bye{opacity:0;transition:opacity .12s}
+.glass-on .pop{background:none;-webkit-backdrop-filter:none;backdrop-filter:none;box-shadow:none}
+.glass-on .pop::after{content:none}
+.gl2.gp{z-index:69}
+.gl2.gp.b{z-index:67}
+.gp.in{animation:gpin .18s var(--ease)}
+.gp.bye{opacity:0!important;transition:opacity .12s}
+/* notes: firmer corners, less see-through */
+.notes{border-radius:13px}
+.notes{background:color-mix(in srgb,var(--note) 95%,transparent)}
+.glass-on .notes:not(.lq){background:color-mix(in srgb,var(--note) 97%,transparent)}
+.notes textarea,.nv{padding-bottom:24px}
+/* recognised text. The button in the note is only the place and the press; what is seen is the bubble */
+.qb,.qb:hover{height:34px;padding:0 15px 0 6px;border:0;border-radius:17px;background:none;box-shadow:none;animation:none;transition:none;opacity:0;filter:none}
+.bub{position:fixed;z-index:68;pointer-events:none;color:var(--strong)}
+.bub[hidden]{display:none}
+.bub.on{pointer-events:auto}
+html:not(.glass-on) .bub:not(.on) .bh{border-radius:15px;background:color-mix(in srgb,var(--raise) 80%,transparent);-webkit-backdrop-filter:blur(14px) saturate(1.6);backdrop-filter:blur(14px) saturate(1.6);box-shadow:inset 0 0 0 1px var(--rim)}
+body:has(.qb:focus-visible) .bub:not(.on) .bh{border-radius:17px;box-shadow:0 0 0 2px var(--teal)}
+@media print{.bub,.gp{display:none!important}}
+/* closing is the red one now */
+.notes .nt [data-x=close],.notes .nt [data-x=close]:hover{color:var(--del)}
+.notes .nt [data-x=close]:hover:not(:disabled),.notes .nt [data-x=close]:focus-visible{background:color-mix(in srgb,var(--del) 13%,transparent);box-shadow:inset 0 0 0 1.2px var(--del)}

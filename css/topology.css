@@ -1,0 +1,48 @@
+/* the drawing inside each example */
+@keyframes tph{0%{opacity:.8;transform:scale(1)}80%,100%{opacity:0;transform:scale(1.28)}}
+@keyframes tpf{to{stroke-dashoffset:-10}}
+/* topology drawn for each command */
+.tp{margin:2px 0 10px;border:1px solid var(--line);border-radius:12px;background:var(--code);overflow:hidden}
+.tp-s{overflow:auto;scrollbar-width:thin;padding:10px 8px 6px}
+.topo{display:block;width:100%;min-width:var(--mw);max-width:var(--xw);margin:0 auto;font-family:var(--sans)}
+.topo .zn{fill:color-mix(in srgb,var(--raise) 42%,transparent);stroke:var(--line);stroke-dasharray:3 4}
+.topo .zt{font-size:10.5px;font-weight:500;fill:var(--muted)}
+.topo .b{fill:var(--raise);stroke:var(--line2);stroke-width:1.2}
+.topo .rl{font-size:10.5px;fill:var(--muted);text-anchor:middle}
+.topo .n1{font-size:12.5px;font-weight:600;fill:var(--strong);text-anchor:middle}
+.topo .n2{font-size:10.5px;fill:var(--muted);text-anchor:middle;font-family:var(--mono)}
+.topo .ll{font-size:10.8px;font-weight:500;fill:var(--text);text-anchor:middle}
+.topo .ll.e{text-anchor:end}
+.topo .ll.s{text-anchor:start}
+.topo .if{font-size:10px;fill:var(--muted);font-family:var(--mono)}
+.topo .if.e{text-anchor:end}
+.topo .ln1{fill:none;stroke:var(--line2);stroke-width:1.6}
+.topo .ln1.off{stroke-dasharray:2 5}
+.topo .ah{fill:var(--teal)}
+.topo .ah.hit{fill:var(--lv2)}
+.topo .way{stroke:var(--teal);stroke-width:1.8;stroke-dasharray:4 6;animation:tpf 1s linear infinite}
+.topo .way.rv{animation-direction:reverse}
+.topo .hit{stroke:var(--lv2);stroke-width:2.2}
+.topo .ah.hit{stroke:none}
+.topo .ll.hit{fill:var(--lv2);stroke:none;font-weight:600}
+.topo .on .b{stroke:var(--teal);stroke-width:1.8}
+.topo .hn .b{stroke:var(--lv2);stroke-width:2.2;fill:color-mix(in srgb,var(--lv2) 13%,var(--raise))}
+.topo .halo{fill:none;stroke:var(--lv2);stroke-width:1.5;transform-box:fill-box;transform-origin:center;animation:tph 2.2s ease-out infinite}
+.topo .yb{fill:var(--teal)}
+.topo .yt{font-size:10.5px;font-weight:650;fill:#04282b;text-anchor:middle}
+.topo use{color:var(--ink)}
+.tp-r{margin:0;padding:4px 14px 10px;border-top:1px solid var(--line);line-height:1.5;color:var(--text)}
+.tp-r>div{display:grid;grid-template-columns:82px minmax(0,1fr);gap:10px;padding:5px 0}
+.tp-r dt{color:var(--muted)}
+.tp-r dd{margin:0}
+.tp-r b,.tp-r strong{color:var(--strong);font-weight:600}
+.tp-r .me dt{color:var(--link);font-weight:600}
+.tp-r .hit dt{color:var(--lv2);font-weight:600}
+.tp-r .hit dd{color:var(--strong)}
+@media (max-width:760px){.tp-r>div{grid-template-columns:minmax(0,1fr);gap:0}}
+.tp{background:var(--ex);border-color:transparent;cursor:default}
+.tp{margin:0 0 10px;border-radius:14px}
+.tp-r{border-top-color:var(--ex-l)}
+.topo .zn{fill:color-mix(in srgb,var(--bg) 34%,transparent);stroke:var(--line2)}
+.topo .b{fill:color-mix(in srgb,var(--raise) 86%,var(--bg))}
+.topo .hn .b{fill:color-mix(in srgb,var(--lv2) 15%,var(--raise))}
