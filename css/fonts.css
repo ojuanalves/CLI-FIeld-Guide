@@ -1,3 +1,7 @@
-/* fonts: Inter for text, Geist Mono for commands */
-@font-face{font-family:"Inter";font-weight:100 900;font-display:swap;src:url(../fonts/inter.woff2?v=2c295d99) format("woff2")}
+/* Helvetica for text, Geist Mono for commands.
+   Windows swaps the name "Helvetica" for Arial, so the page brings its own: TeX Gyre Heros, the free Helvetica (GUST Font License),
+   renamed, without hinting and with smoothing on both axes, which is what keeps small sizes free of steps */
+@font-face{font-family:"CLI Heros";font-weight:400;font-display:swap;src:url(../fonts/helvetica-400.woff2?v=93b25e72) format("woff2")}
+@font-face{font-family:"CLI Heros";font-weight:500;font-display:swap;src:url(../fonts/helvetica-500.woff2?v=d8327073) format("woff2")}
+@font-face{font-family:"CLI Heros";font-weight:600 800;font-display:swap;src:url(../fonts/helvetica-700.woff2?v=64b0f490) format("woff2")}
 @font-face{font-family:"Geist Mono";font-weight:100 900;font-display:swap;src:url(../fonts/geist-mono.woff2?v=684ad5b5) format("woff2")}

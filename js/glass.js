@@ -7,7 +7,7 @@
    covers the ones below instead of sharing the same sheet of glass. Panels are more opaque.
    Without WebGL the CSS blur stays. */
 (function(){
-var blocks=[],icons={},raf=0,until=0,dead=false,colors={},root=document.documentElement;
+var snaps=[],blocks=[],icons={},raf=0,until=0,dead=false,colors={},root=document.documentElement;
 if(matchMedia("(prefers-reduced-transparency:reduce)").matches)return;
 var VS="attribute vec2 a;void main(){gl_Position=vec4(a,0.,1.);}";
 var FS=["#ifdef GL_FRAGMENT_PRECISION_HIGH","precision highp float;","#else","precision mediump float;","#endif",
@@ -49,6 +49,7 @@ function Layer(cv,panel,tint,op,over){
   };
   /* b: x,y,w,h of the area; list: [x,y,w,h,radius]; k: melting */
   this.draw=function(b,L,k,keep){
+    la=[b,L,k];
     if(!L.length){if(shown){cv.style.visibility="hidden";shown=false}return}
     var d=Math.min(window.devicePixelRatio||1,panel?2:3),x=Math.floor(b[0]),y=Math.floor(b[1]),w=Math.ceil(b[2]),h=Math.ceil(b[3]);
     if(w!==W||h!==H||d!==D){W=w;H=h;D=d;[off,cv].forEach(function(c){c.width=Math.round(W*D);c.height=Math.round(H*D)});sm.width=Math.max(1,Math.round(W/3));sm.height=Math.max(1,Math.round(H/3));cv.style.width=W+"px";cv.style.height=H+"px";gl.viewport(0,0,cv.width,cv.height)}
@@ -65,9 +66,13 @@ function Layer(cv,panel,tint,op,over){
     var m=op?44:2,sx=Math.max(0,Math.floor((bx0-m)*D)),sy=Math.max(0,Math.floor((H-by1-m)*D));gl.enable(gl.SCISSOR_TEST);gl.scissor(sx,sy,Math.max(0,Math.ceil((bx1+m)*D)-sx),Math.max(0,Math.ceil((H-by0+m)*D)-sy));gl.drawArrays(gl.TRIANGLES,0,3);gl.disable(gl.SCISSOR_TEST);
     if(!shown){cv.style.visibility="visible";shown=true}
   };
-  this.init();var me=this,lose=gl.getExtension("WEBGL_lose_context"),out=false;
+  this.init();var me=this,la=null,lose=gl.getExtension("WEBGL_lose_context"),out=false;
   /* give the graphics memory back, and take it again */
-  this.release=function(){if(out||!lose)return;out=true;lose.loseContext();[off,cv,sm].forEach(function(c){c.width=c.height=1});W=H=D=0;fx="";shown=false};
+  this.release=function(){if(out||!lose)return;
+    /* still on the screen: a plain picture of it stays in its place */
+    if(shown&&!document.hidden&&la)try{me.draw(la[0],la[1],la[2],true);var s=document.createElement("canvas");s.width=cv.width;s.height=cv.height;s.getContext("2d").drawImage(cv,0,0);s.className=cv.className;s.style.cssText=cv.style.cssText;s.setAttribute("aria-hidden","true");cv.parentNode.insertBefore(s,cv);snaps.push(s)}catch(x){}
+    /* a canvas that lost its context can show up as a white block */
+    out=true;cv.style.visibility="hidden";lose.loseContext();[off,cv,sm].forEach(function(c){c.width=c.height=1});W=H=D=0;fx="";shown=false};
   this.restore=function(){if(!out)return false;out=false;lose.restoreContext();return true};
   cv.addEventListener("webglcontextlost",function(e){e.preventDefault();if(!out)fail("context lost")});
   cv.addEventListener("webglcontextrestored",function(){try{me.init();dead=false;root.classList.add("glass-on");measure()}catch(e){fail(e)}});
@@ -160,7 +165,7 @@ function measure(){
   pillsNow();collect();kick(0);
 }
 function pillsNow(){
-  pills=$$(".pill").filter(function(p){return innerWidth<=1020||!p.classList.contains("p-brand")}).map(function(p){var r=p.getBoundingClientRect();return[r.left,r.top,r.width,r.height,r.height/2]});
+  pills=$$(".pill").filter(function(p){return innerWidth<=1020||!p.classList.contains("p-brand")}).map(function(p){var r=p.getBoundingClientRect();return[r.left,r.top,r.width,r.height,r.height/2]}).filter(function(p){return p[2]>1});
   /* in steps, so the field can grow taller without a new canvas */
   pb=[0,0,root.clientWidth,Math.ceil((pills.reduce(function(m,p){return Math.max(m,p[1]+p[3])},0)+36)/16)*16];
 }
@@ -173,7 +178,7 @@ function panels(){
   var q=box.hidden?null:boxRect();
   if(q){
     /* room for where it is going, taken once: a canvas that changes size every frame is what makes an opening stutter */
-    var g=glassGoal,b=[Math.min(q[0],g?g[0]-8:q[0]),q[1],Math.max(q[0]+q[2],g?g[0]+g[1]+8:0),Math.max(q[1]+q[3],room?0:q[1]+Math.min(600,innerHeight-84)+8)];
+    var g=glassGoal,b=[Math.min(q[0],g?g[0]-8:q[0]),q[1],Math.max(q[0]+q[2],g?g[0]+g[1]+8:0),Math.max(q[1]+q[3],room?0:q[1]+Math.min(Math.max(600,innerHeight*.76),innerHeight-84)+8)];
     room=room?[Math.min(room[0],b[0]),Math.min(room[1],b[1]),Math.max(room[2],b[2]),Math.max(room[3],b[3])]:b;ZR.draw(area(room[0],room[1],room[2],room[3]),[[q[0],q[1],q[2],q[3],21]],0,still)}
   else{room=null;ZR.draw(0,[])}
   /* notes: the ones on top get the glass first, the rest keep the CSS blur */
@@ -185,7 +190,10 @@ function panels(){
     if(z.e!==e){z.e=e;nP.insertBefore(z.c,e);e.classList.add("lq")}
     var cs=getComputedStyle(e);if(cs.visibility==="hidden"){z.l.draw(0,[]);return}
     var k=cs.getPropertyValue("--note").trim();if(z.k!==k){z.k=k;z.n=rgb(k)}colors.n=z.n;
-    var m=e.getBoundingClientRect();z.c.style.zIndex=e.style.zIndex;z.c.style.opacity=cs.opacity;z.l.draw(area(m.left,m.top,m.right,m.bottom),[[m.left,m.top,m.width,m.height,13]]);
+    var m=e.getBoundingClientRect();z.c.style.zIndex=e.style.zIndex;z.c.style.opacity=cs.opacity;var a=area(m.left,m.top,m.right,m.bottom),fo=e._fold||0,X=m.right-a[0],Y=m.bottom-a[1];
+    /* the folded corner is no longer there */
+    z.c.style.clipPath=fo>.4?"polygon(0 0,"+a[2]+"px 0,"+a[2]+"px "+(Y-fo)+"px,"+X+"px "+(Y-fo)+"px,"+(X-fo)+"px "+Y+"px,"+(X-fo)+"px "+a[3]+"px,0 "+a[3]+"px)":"";
+    z.l.draw(a,[[m.left,m.top,m.width,m.height,13]]);
   });
 }
 /* what the menus and the bubble have behind them: the page, and the notes on top of it, text included */
@@ -209,6 +217,7 @@ function frame(now){
   raf=0;if(dead||!pb||!colors.b)return;
   still=now<moveTo&&scrollY===moveY&&moveN++>0;
   try{A.draw(pb,pills,0,still);panels();glassHook.forEach(function(f){f()})}catch(e){fail(e);return}
+  if(snaps.length){snaps.forEach(function(s){s.remove()});snaps=[]}
   if(now<until)raf=requestAnimationFrame(frame);
 }
 function kick(ms,now){until=Math.max(until,performance.now()+(ms||0));if(now){cancelAnimationFrame(raf);raf=0;frame(now);return}if(!raf)raf=requestAnimationFrame(frame)}
@@ -226,11 +235,11 @@ new MutationObserver(function(){soon(20)}).observe(document.documentElement,{att
 if(window.ResizeObserver){var ro=new ResizeObserver(function(){soon(20)});$$(".pill").forEach(function(p){ro.observe(p)});var ro2=new ResizeObserver(function(){kick(0)});[box,nP].forEach(function(p){ro2.observe(p)})}
 if(document.fonts&&document.fonts.ready)document.fonts.ready.then(function(){soon(0)});
 soon(0);
-/* called by idle.js while the tab is hidden */
+/* called by js/idle.js when nobody is there */
 var rested=false;
 glassRest=function(x){
   if(x===rested)return;rested=x;
-  if(x){if(dead){rested=false;return}dead=true;cancelAnimationFrame(raf);raf=0;clearTimeout(mt);ZN.forEach(function(z){if(z.e)z.e.classList.remove("lq");z.l.release();z.c.remove()});ZN=[];for(var k in GP){GP[k].l.release();GP[k].c.remove()}GP={};A.release();ZR.release();blocks=[];icons={};if(sb)sb.l=null;pb=null}
+  if(x){if(dead){rested=false;return}dead=true;cancelAnimationFrame(raf);raf=0;clearTimeout(mt);ZN.forEach(function(z){if(z.e&&document.hidden)z.e.classList.remove("lq");colors.n=z.n;z.l.release();z.c.remove()});ZN=[];for(var k in GP){GP[k].l.release();GP[k].c.remove()}GP={};A.release();ZR.release();blocks=[];icons={};if(sb)sb.l=null;pb=null}
   else{ZR.restore();if(!A.restore()){dead=false;soon(0)}}
 };
 })();

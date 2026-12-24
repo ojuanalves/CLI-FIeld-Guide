@@ -2,19 +2,21 @@
    The ?v= of each file is its version: a file that changes gets a new address, so an update never mixes old and new */
 var PAGE={
 fonts:[
- "fonts/inter.woff2?v=2c295d99",
+ "fonts/helvetica-400.woff2?v=93b25e72",
+ "fonts/helvetica-500.woff2?v=d8327073",
+ "fonts/helvetica-700.woff2?v=64b0f490",
  "fonts/geist-mono.woff2?v=684ad5b5"],
 styles:[
- "css/fonts.css?v=3661c72a",
- "css/page.css?v=9e519f67",
- "css/notes.css?v=fea12606",
- "css/topology.css?v=e19ba5a7",
+ "css/fonts.css?v=ea49fdf4",
+ "css/page.css?v=0b1d0682",
+ "css/notes.css?v=0e5f9964",
+ "css/topology.css?v=d7a2c603",
  "css/welcome.css?v=1c71b597"],
 /* the page itself: symbols, robot, bar, first notice, and the layout that joins them */
 parts:[
- "page/symbols.js?v=2ea3f4fc",
- "page/robot.js?v=71cc4313",
- "page/bar.js?v=75fd3efa",
+ "page/symbols.js?v=d0cbe45d",
+ "page/robot.js?v=e60bff59",
+ "page/bar.js?v=f6e40fa9",
  "page/notice.js?v=33933557",
  "page/layout.js?v=a0cce329"],
 /* commands of each menu, then what makes the page work */
@@ -32,21 +34,22 @@ scripts:[
  "js/text.js?v=d4307578",
  "js/reader.js?v=4cd3229c",
  "js/commands.js?v=ea6142bc",
- "js/topology.js?v=abde06e6",
+ "js/topology.js?v=6366818c",
  "js/box.js?v=d4e65f01",
  "js/builders.js?v=25edd52a",
  "js/pages.js?v=8b171d22",
  "js/lookup.js?v=db2c7f55",
  "js/vault.js?v=753191cb",
- "js/notes.js?v=853874ff",
- "js/bubble.js?v=477ebe43",
- "js/actions.js?v=4ebb68da",
- "js/search.js?v=4a6bd657",
+ "js/notes.js?v=b3b7d25d",
+ "js/bubble.js?v=da4d92dc",
+ "js/actions.js?v=83ae6bdc",
+ "js/marks.js?v=12dc0455",
+ "js/search.js?v=1128f027",
  "js/bar.js?v=703890e1",
- "js/robot.js?v=7a1ebca0",
- "js/glass.js?v=587d4224",
+ "js/robot.js?v=42094071",
+ "js/glass.js?v=d31d954f",
  "js/welcome.js?v=642c8abd",
- "js/idle.js?v=3237284c"],
+ "js/idle.js?v=dbf1aa63"],
 last:"icons/topics.js?v=27c56977"};
 /* theme, menu width and first notice are settled before anything is drawn */
 try{document.documentElement.dataset.theme=JSON.parse(localStorage.getItem("fgcli:theme"))||"dark";var w=+JSON.parse(localStorage.getItem("fgcli:side"));if(w)["--side","--sw"].forEach(function(k){document.documentElement.style.setProperty(k,"min("+w+"px,36vw)")});if(JSON.parse(localStorage.getItem("fgcli:slim")))document.documentElement.classList.add("slim")}catch(e){}

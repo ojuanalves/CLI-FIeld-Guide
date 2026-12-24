@@ -5,7 +5,7 @@
    panel a little past its size, and settles. Closing, the panel shrinks to a drop that melts back into the button.
    The shapes are drawn by the shader; here they are only rectangles on springs. The first line never leaves its place. */
 var bubE=document.createElement("div");bubE.className="bub";bubE.hidden=true;bubE.innerHTML='<div class="bc"><div class="bi"></div></div><div class="bh"></div>';document.body.appendChild(bubE);
-var bubH=$(".bh",bubE),bubC=$(".bc",bubE),bubI=$(".bi",bubE),bubQ=null,bubUp=false,bubR=0,bubB=null,bubP=null,bubV=null,bubA=null,bubIn=0,bubL=null;
+var bubH=$(".bh",bubE),bubC=$(".bc",bubE),bubI=$(".bi",bubE),bubQ=null,bubUp=false,bubR=0,bubB=null,bubP=null,bubV=null,bubA=null,bubIn=0,bubL=null,bubSw=false;
 function bubPill(){var b=bubQ;if(!b||!b.isConnected||b.hidden||!nP.classList.contains("open")||!b.closest(".notes.in"))return null;var r=b.getBoundingClientRect();return r.width?[r.left,r.top,r.right,r.bottom]:null}
 /* called whenever the button may have moved, changed or gone away */
 function bubSync(b){
@@ -18,19 +18,19 @@ function bubSync(b){
 }
 function bubFade(n){var e=c01((n-bubIn)/150);if(bubP||!bubL)return;bubRest(false);if(e<1)bubR=requestAnimationFrame(bubFade)}
 function bubRest(fresh){var e=bubIn?sst(0,1,(performance.now()-bubIn)/150):1,p=bubL,i=(1-e)*7;if(e>=1)bubIn=0;bubH.style.opacity=e<1?e:"";if(glassPop)glassPop("b",p,[[p[0]+i*2,p[1]+i,p[2]-p[0]-i*4,p[3]-p[1]-i*2,17]],0,fresh,undefined,e)}
-function bubStop(){cancelAnimationFrame(bubR);bubUp=false;bubP=bubV=bubB=bubL=null;bubIn=0;bubE.hidden=true;bubE.classList.remove("on");bubI.innerHTML="";if(glassPop)glassPop("b",null,[],0)}
+function bubStop(){cancelAnimationFrame(bubR);bubUp=bubSw=false;bubP=bubV=bubB=bubL=null;bubIn=0;bubE.hidden=true;bubE.classList.remove("on");bubI.innerHTML="";if(glassPop)glassPop("b",null,[],0)}
 function bubShow(head,rows,kb){
   var p=bubPill()||bubL,was=bubUp;if(!p)return;cancelAnimationFrame(bubR);bubIn=0;
-  var vw=document.documentElement.clientWidth,s=bubE.style,W=Math.max(Math.min(330,vw-16),Math.min(p[2]-p[0],vw-16));
-  bubE.hidden=false;bubE.classList.toggle("in",!was);bubE.classList.add("on");bubH.innerHTML=head;bubH.style.opacity="";bubI.innerHTML=rows;s.width=W+"px";s.height="auto";bubC.style.height="auto";var H=bubI.offsetHeight;bubC.style.height="";
+  var vw=document.documentElement.clientWidth,s=bubE.style,W=was?bubB[2]-bubB[0]:Math.max(Math.min(330*zoomZ(),vw-16),Math.min(p[2]-p[0],vw-16));
+  bubE.hidden=false;bubE.classList.toggle("in",!was);bubE.classList.toggle("turn",was);bubE.classList.add("on");bubH.innerHTML=head;bubH.style.opacity="";bubI.innerHTML=rows;s.width=W+"px";s.height="auto";bubC.style.height="auto";var H=bubI.offsetHeight;bubC.style.height="";
   var l=between(was?bubB[0]:p[0],8,Math.max(8,vw-W-8)),t=between(was?bubB[1]:p[1],8,Math.max(8,innerHeight-H-8));
   bubB=[l,t,l+W,t+H];s.left=l+"px";s.top=t+"px";s.height=H+"px";bubH.style.width=W+"px";bubUp=true;bubL=p;
   if(!was){var cx=(p[0]+p[2])/2,cy=(p[1]+p[3])/2;if(!bubP)bubP=[cx-22,cy-8,cx+22,cy+8];bubV=bubV||[0,0,0,260]}
-  bubV=bubV||[0,0,0,0];bubA=null;if(kb){var f=$("button",bubI);if(f)f.focus({preventScroll:true})}
+  bubV=bubV||[0,0,0,0];bubA=null;bubSw=was;if(kb){var f=$("button",bubI);if(f)f.focus({preventScroll:true})}
   if(calm.matches){bubP=bubB.slice();return bubDraw(1,1,true)}
   bubGo(true,was);
 }
-function bubHide(now){if(!bubUp)return;bubUp=false;cancelAnimationFrame(bubR);if(now===true||calm.matches){bubStop();bubSync();return}bubA=null;bubV=bubV||[0,0,0,0];bubGo(false)}
+function bubHide(now){if(!bubUp)return;bubUp=bubSw=false;cancelAnimationFrame(bubR);if(now===true||calm.matches){bubStop();bubSync();return}bubA=null;bubV=bubV||[0,0,0,0];bubGo(false)}
 /* k: how far it is from the button to the panel; a: opacity of the actions */
 function bubDraw(k,a,fresh,fade){
   var P=bubP,B=bubB,q=bubL,w=Math.max(8,P[2]-P[0]),h=Math.max(8,P[3]-P[1]),m=Math.min(w,h)/2,r=m+(Math.min(15,m)-m)*sst(.35,1,k),e=sst(0,.9,k),L=[],f=fade===undefined?1:fade;
@@ -38,16 +38,18 @@ function bubDraw(k,a,fresh,fade){
   bubH.style.transform=k>=1?"":"translate("+((q[0]-B[0])*(1-e)).toFixed(2)+"px,"+((q[1]-B[1])*(1-e)).toFixed(2)+"px)";if(f<1)bubH.style.opacity=f;
   var s=bubC.style;s.opacity=a>=1?"":a;s.clipPath=k>=1?"":"inset("+[P[1]-B[1],B[2]-P[2],B[3]-P[3],P[0]-B[0]].map(function(v){return v.toFixed(1)+"px"}).join(" ")+" round "+r.toFixed(1)+"px)";
   var z=bubI.style;if(a>=1&&k>=.97)z.transform=z.filter="";else{z.transform="translate("+(((P[0]+P[2]-B[0]-B[2])/2)*.3).toFixed(1)+"px,"+((P[1]-B[1])*.5).toFixed(1)+"px) scale("+(.96+.04*Math.min(1,k)).toFixed(3)+")";z.filter=a<1?"blur("+(5*(1-a)).toFixed(1)+"px)":""}
-  if(glassPop)glassPop("b",bubA||(bubA=[Math.min(q[0],B[0])-16,Math.min(q[1],B[1])-10,Math.max(q[2],B[2])+16,Math.max(q[3],B[3])+22]),L,k<=0||k>=.985?0:26*sst(0,.12,k)*(1-sst(.62,.97,k)),fresh,undefined,f);
+  /* another subject in the same panel: everything inside moves with the glass, and nothing shows outside of it */
+  if(bubSw){var dx=(P[0]-B[0]).toFixed(1),dy=(P[1]-B[1]).toFixed(1);bubH.style.transform=z.transform="translate("+dx+"px,"+dy+"px)";s.clipPath="inset("+[P[1]-B[1],B[2]-P[2],B[3]-P[3],P[0]-B[0]].map(function(v){return v.toFixed(1)+"px"}).join(" ")+" round 15px)"}
+  if(glassPop)glassPop("b",bubA||(bubA=[Math.min(q[0],B[0],P[0])-16,Math.min(q[1],B[1],P[1])-10,Math.max(q[2],B[2],P[2])+16,Math.max(q[3],B[3],P[3])+22]),L,k<=0||k>=.985?0:26*sst(0,.12,k)*(1-sst(.62,.97,k)),fresh,undefined,f);
 }
 function bubGo(open,was){
-  var lost=!open&&!nP.classList.contains("open"),q=bubPill()||bubL;bubL=q;var cx=(q[0]+q[2])/2,cy=(q[1]+q[3])/2,drop=[cx-22,cy-8,cx+22,cy+8],B=bubB,T=open?B:lost?[B[0]+12,B[1]+6,B[2]-12,B[3]-18]:drop,K=open?[330,300,330,250]:[300,280,300,240],Z=open?.9:1,last=0,t0=0,full=(B[3]-B[1])-16;
+  var lost=!open&&!nP.classList.contains("open"),q=bubPill()||bubL;bubL=q;var cx=(q[0]+q[2])/2,cy=(q[1]+q[3])/2,drop=[cx-22,cy-8,cx+22,cy+8],B=bubB,T=open?B:lost?[B[0]+12,B[1]+6,B[2]-12,B[3]-18]:drop,K=open?[330,300,330,250]:[300,280,300,240],Z=open&&!was?.9:1,last=0,t0=0,full=(B[3]-B[1])-16;
   bubDraw(was||lost?1:c01((bubP[3]-bubP[1]-16)/full),open?was?1:0:1,true);
   bubR=requestAnimationFrame(function f(n){
     var dt=last?Math.min(.034,(n-last)/1000):.016;last=n;t0+=dt;
     for(var s=0;s<4;s++)for(var i=0;i<4;i++){bubV[i]+=((T[i]-bubP[i])*K[i]-2*Z*Math.sqrt(K[i])*bubV[i])*dt/4;bubP[i]+=bubV[i]*dt/4}
     var far=Math.max.apply(0,bubP.map(function(v,i){return Math.abs(v-T[i])})),v=Math.max.apply(0,bubV.map(Math.abs)),k=was||lost?1:c01((bubP[3]-bubP[1]-16)/full);
-    if(open&&far<.25&&v<5){bubP=B.slice();bubV=null;return bubDraw(1,1)}
+    if(open&&far<.25&&v<5){bubP=B.slice();bubV=null;bubSw=false;return bubDraw(1,1)}
     if(!open&&(lost?t0>.12:far<2.5&&v<120)){bubP=bubV=null;bubE.classList.remove("on");bubI.innerHTML="";bubC.style.cssText=bubI.style.cssText="";bubH.style.cssText="";if(lost)return bubStop();return bubSync()}
     bubDraw(k,open?was?1:sst(.05,.26,t0):1-sst(0,.16,t0),false,lost?1-sst(0,.11,t0):undefined);
     bubR=requestAnimationFrame(f);

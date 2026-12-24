@@ -55,7 +55,7 @@ function cmdHTML(z,from){
   var own={"ping-with-options":obHTML,"traceroute-2":obHTML,"sniffer-builder":snHTML,"flow-builder":flHTML,"lookup-builder":ipHTML}[z.id];if(own)return own(z)+'<div class="cmd wide ex-w">'+exHTML(z)+"</div>";
   var imp=z.i[L]; if(z.lv===0)imp=imp.replace(/^(None|Nenhum)\.\s*/,"");
   var ex=exHTML(z);
-  return '<article class="cmd" id="'+z.id+'"><div><h3>'+(from?'<span class="from">'+z.cat.t[0]+"</span>":"")+'<a href="#'+z.id+'">'+esc(z.t[0])+"</a></h3><p>"+md(z.d[L])+'</p><p class="imp">'+meter(z.lv)+md(imp)+"</p>"+(z.n?'<p class="note">'+md(z.n[L])+"</p>":"")+'</div><div class="run"><div class="box'+(z.x[0].l.length>1?" multi":"")+'" data-c="'+z.id+'">'+boxHTML(z)+"</div></div>"+ex+"</article>";
+  return '<article class="cmd'+(z.x[ver[z.id]||0].l.length>30?" long":"")+'" id="'+z.id+'"><div><h3>'+(from?'<span class="from">'+z.cat.t[0]+"</span>":"")+'<a href="#'+z.id+'">'+esc(z.t[0])+"</a></h3><p>"+md(z.d[L])+'</p><p class="imp">'+meter(z.lv)+md(imp)+"</p>"+(z.n?'<p class="note">'+md(z.n[L])+"</p>":"")+'</div><div class="run"><div class="box'+(z.x[0].l.length>1?" multi":"")+'" data-c="'+z.id+'">'+boxHTML(z)+"</div></div>"+ex+"</article>";
 }
 function repaint(z,focus){var b=$('.box[data-c="'+z.id+'"]',main);if(!b)return;b.innerHTML=boxHTML(z);if(focus){var f=$(focus,b);if(f){f.focus();if(f.select&&f.classList.contains("le"))f.setSelectionRange(f.value.length,f.value.length)}}}
 

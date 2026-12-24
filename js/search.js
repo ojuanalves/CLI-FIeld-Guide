@@ -205,7 +205,7 @@ function detShow(o){clearTimeout(detT);detT=0;if(o===det)return;det=o;if(!box.hi
 function detPaint(){
   if(!det&&!box.classList.contains("det"))return;growEnd();
   var a=$(".r-det",box),r=rows[sel];if(!a)return;var on=det&&!!r&&!!(r.z||r.d);
-  var w=$(".search").getBoundingClientRect(),vw=document.documentElement.clientWidth,ext=Math.min(380,vw-28-w.width),side=ext>=270;
+  var w=$(".search").getBoundingClientRect(),vw=document.documentElement.clientWidth,ext=Math.min(vw>2100?540:380,vw-28-w.width),side=ext>=270;
   box.classList.toggle("det",on);box.classList.toggle("low",on&&!side);a.hidden=!on;
   box.style.setProperty("--rw",w.width-2+"px");
   /* grows to both sides, so it stays centred over the search */

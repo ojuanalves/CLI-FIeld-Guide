@@ -66,6 +66,8 @@ function qbSync(bx,n){
   var p=selAt(a,z),W=a.offsetLeft+a.clientWidth,T=a.offsetTop,H=T+a.clientHeight,y=p.y+p.h+6;if(y+36>H)y=p.y-42;
   b.style.left=between(p.x-b.offsetWidth/2,a.offsetLeft+6,Math.max(a.offsetLeft+6,W-b.offsetWidth-6))+"px";b.style.top=between(y,T+4,Math.max(T+4,H-38))+"px";bubSync(b);
 }
+/* the sign of each action */
+var QI={_url:"globe",_snf:"activity",_flw:"bug",_ipr:"shield-check","list-filtered-sessions":"link","which-route-the-firewall-uses-for-an-ip":"signpost",_png:"radar",_trc:"footprints","telnet-to-test-a-tcp-port":"plug","filter-by-ip-or-range":"ethernet-port","find-an-ip-anywhere-in-the-config":"file-search","filter-logs-by-field-before-displaying":"scroll-text","debug-ike-negotiation":"key-round","neighbor-details":"share-2","advertised-routes":"megaphone","bgp-table":"table-2","zone-of-a-vlan":"layers","ztna-endpoint":"laptop",_txt:"hash"};
 /* what each action is for, in a few words */
 var QD={
   _url:["Location, AS, company, provider, VPN or proxy, abuse contact. Opens ipinfo.io in another tab.","Localização, AS, empresa, provedor, VPN ou proxy, contato de abuso. Abre o ipinfo.io em outra aba."],
@@ -83,11 +85,11 @@ function qaOpen(b,kb){
 function qaDraw(F,i,b,kb){
   var f=F[i],show=flowActs(f).slice(0,8);
   bubShow('<svg viewBox="0 0 48 48" aria-hidden="true"><use href="#u-bot"/></svg><span>'+esc(flowName(f))+"</span>",(F.length>1?'<div class="qf">'+F.slice(0,6).map(function(g,k){return '<button data-q="'+k+'" class="'+(k===i?"on":"")+'">'+esc(flowName(g))+"</button>"}).join("")+"</div>":"")+
-    show.map(function(r,k){var c=actFull(r),m=c.match(/<[^>]+>/g),z=CMD[BID[r.id]||r.id],d=QD[r.id]||z&&z.d;return '<button class="qr" data-cy="'+k+'" title="'+esc((d?d[L]+"\n\n":"")+c)+'"><span>'+r.l[0]+(m?"<small>"+t("fillQ")+" "+esc(m.filter(function(q,j){return m.indexOf(q)===j}).join(" ").replace(/[<>]/g,""))+"</small>":"")+"</span>"+ui(r.id==="_url"?"ne":"copy")+"</button>"}).join(""),kb);
+    show.map(function(r,k){var c=actFull(r),m=c.match(/<[^>]+>/g),z=CMD[BID[r.id]||r.id],d=QD[r.id]||z&&z.d;return '<button class="qr" data-cy="'+k+'" title="'+esc((d?d[L]+"\n\n":"")+c)+'"><i class="ai">'+ui(r.v.rep?"arrow-right-left":QI[r.id]||"square-terminal")+"</i><span>"+r.l[0]+(m?"<small>"+t("fillQ")+" "+esc(m.filter(function(q,j){return m.indexOf(q)===j}).join(" ").replace(/[<>]/g,""))+"</small>":"")+"</span>"+ui(r.id==="_url"?"ne":"copy").replace("ui","ui cp")+"</button>"}).join(""),kb);
   bubI.onclick=function(e){
     var q=e.target.closest("[data-q]"),c=e.target.closest("[data-cy]");
-    if(q)return qaDraw(F,+q.dataset.q,b);if(!c)return;var r=show[+c.dataset.cy];
+    if(q){if(+q.dataset.q===i)return;qaDraw(F,+q.dataset.q,b);if(!e.detail)$(".qf .on",bubI).focus({preventScroll:true});return}if(!c)return;var r=show[+c.dataset.cy];
     qUse[r.id]=(qUse[r.id]||0)+1;store.set("use",qUse);if(r.id==="_url")return runAct(r);said(actFull(r));
-    $$(".qr.ok",bubI).forEach(function(o){o.classList.remove("ok");$(".ui",o).outerHTML=ui("copy")});c.classList.add("ok");$(".ui",c).outerHTML=ui("check");
+    $$(".qr.ok",bubI).forEach(function(o){o.classList.remove("ok");$(".cp use",o).setAttribute("href","#u-copy")});c.classList.add("ok");$(".cp use",c).setAttribute("href","#u-check");
   };
 }

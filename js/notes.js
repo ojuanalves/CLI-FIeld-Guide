@@ -15,7 +15,7 @@ function nLast(l){return l.slice().sort(function(a,b){return(b.z||0)-(a.z||0)})[
 function nName(n){var x=n.t.split("\n").filter(function(q){return q.trim()})[0];return x&&x.trim().replace(/^(#+|[-•*]|\d+[.)])\s+/,"").slice(0,60)||t("note")}
 function nHTML(){
   var mb=function(x,k,ic){return '<button class="mini" data-x="'+x+'" title="'+t(k)+'" aria-label="'+t(k)+'">'+ui(ic)+"</button>"};
-  return '<div class="ng" role="button" tabindex="0" title="'+t("mvN")+'" aria-label="'+t("mvN")+'"></div><div class="nt"><div>'+mb("close","shutN","x")+mb("new","newN","plus")+mb("old","oldN","rotate-ccw")+'</div><b class="nn"></b><div>'+mb("copy","copy","copy")+mb("dl","dlN","download")+'</div></div><div class="ne"><div class="nv" aria-hidden="true"></div><textarea spellcheck="false" aria-label="'+t("note")+'" placeholder="'+t("np")+'"></textarea><button class="qb" hidden></button></div><div class="nz"></div>';
+  return '<div class="nt"><div>'+mb("close","shutN","x")+mb("new","newN","plus")+mb("old","oldN","rotate-ccw")+'</div><b class="nn" role="button" tabindex="0" aria-description="'+t("mvN")+'"></b><div>'+mb("copy","copy","copy")+mb("dl","dlN","download")+'</div></div><div class="ne"><div class="nw" aria-hidden="true"><div class="ns"></div></div><div class="nv" aria-hidden="true"></div><textarea spellcheck="false" aria-label="'+t("note")+'" placeholder="'+t("np")+'"></textarea><button class="qb" hidden></button></div><div class="nk" aria-hidden="true"><i></i></div><div class="nz"></div>';
 }
 /* makes the page match the list of notes */
 function drawNotes(again){
@@ -84,9 +84,11 @@ function nOpen(o,quiet){
   }
   glassKick(420);
 }
+/* how much larger the page is drawn on this screen (--z in css/page.css) */
+function zoomZ(){return parseFloat(getComputedStyle(document.documentElement).getPropertyValue("--z"))||1}
 /* where a note goes: beside the one it came from, or a step away when there is no room */
 function nSpot(from){
-  var vw=document.documentElement.clientWidth,top=nBar(),p={r:14,t:top,w:430,h:320};
+  var vw=document.documentElement.clientWidth,top=nBar(),p={r:14,t:top,w:Math.round(430*zoomZ()),h:Math.round(320*zoomZ())};
   if(from&&from.p){var f=from.p;p={r:f.r+f.w+12,t:f.t,w:f.w,h:f.h};if(p.r+p.w>vw-8)p={r:Math.max(8,f.r-26),t:f.t+34,w:f.w,h:f.h}}
   for(var i=0;i<12&&nVis().some(function(n){return n.p&&Math.abs(n.p.r-p.r)<18&&Math.abs(n.p.t-p.t)<18});i++){p.r+=26;p.t+=30}
   return p;
@@ -111,21 +113,31 @@ nP.addEventListener("transitionend",function(){glassKick(60)});
 new MutationObserver(nPaint).observe(document.documentElement,{attributes:true,attributeFilter:["data-theme"]});
 nP.addEventListener("pointerdown",function(e){
   var n=nOf(e.target);if(!n)return;nRaise(n);if(e.button||e.target.closest(".mini,.qb"))return;
-  var el=nEls[n.id],size=e.target.closest(".nz"),grip=e.target.closest(".ng");if(!size&&!grip&&!e.target.closest(".nt"))return;if(e.pointerType!=="mouse"&&!size&&!grip)return;
-  var o=nPlace(n),x=e.clientX,y=e.clientY,on=false,id=e.pointerId;if(size||grip)e.preventDefault();
+  var el=nEls[n.id],size=e.target.closest(".nz");if(!size&&!e.target.closest(".nt"))return;
+  var o=nPlace(n),x=e.clientX,y=e.clientY,on=false,id=e.pointerId;if(size){e.preventDefault();nFold(el,38)}
   function mv(m){
     if(m.pointerId!==id)return;var dx=m.clientX-x,dy=m.clientY-y;if(!on){if(Math.abs(dx)+Math.abs(dy)<4)return;on=true;el.classList.add("mv");popHide();bubHide()}
     if(size){var w=between(o.w+dx,270,o.w+o.r-8);n.p={r:o.r-(w-o.w),t:o.t,w:w,h:between(o.h+dy,180,innerHeight-o.t-10)}}else n.p={r:o.r-dx,t:o.t+dy,w:o.w,h:o.h};
     nPlace(n);if(size)nView(n);
   }
   function up(m){
-    if(m.pointerId!==id)return;removeEventListener("pointermove",mv);removeEventListener("pointerup",up);removeEventListener("pointercancel",up);el.classList.remove("mv");
+    if(m.pointerId!==id)return;removeEventListener("pointermove",mv);removeEventListener("pointerup",up);removeEventListener("pointercancel",up);el.classList.remove("mv");if(size)nFold(el,0);
     if(on){n.p=nPlace(n);nSave()}
   }
   addEventListener("pointermove",mv);addEventListener("pointerup",up);addEventListener("pointercancel",up);
 });
+/* the corner is a small spring: it folds in when held, and lies flat again when let go */
+function nFold(e,to){
+  e._ft=to;if(calm.matches||e._fr)return;var last=0,v=e._fold||0,s=0;
+  e._fr=requestAnimationFrame(function f(now){
+    var dt=last?Math.min(.034,(now-last)/1000):.016;last=now;
+    for(var i=0;i<4;i++){s+=((e._ft-v)*300-2*.72*17.3*s)*dt/4;v+=s*dt/4;if(v<0){v=0;s=0}}
+    var done=Math.abs(e._ft-v)<.15&&Math.abs(s)<4;if(done)v=e._ft;
+    e._fold=v;e.style.setProperty("--f",v.toFixed(2)+"px");e.classList.toggle("fold",v>.4);glassKick(0);
+    e._fr=done||!e.isConnected?0:requestAnimationFrame(f)});
+}
 nP.addEventListener("keydown",function(e){
-  var n=nOf(e.target),d={ArrowLeft:[-16,0],ArrowRight:[16,0],ArrowUp:[0,-16],ArrowDown:[0,16]}[e.key];if(!n||!d||!e.target.closest(".ng"))return;
+  var n=nOf(e.target),d={ArrowLeft:[-16,0],ArrowRight:[16,0],ArrowUp:[0,-16],ArrowDown:[0,16]}[e.key];if(!n||!d||!e.target.closest(".nn"))return;
   e.preventDefault();var o=nPlace(n);n.p={r:o.r-d[0],t:o.t+d[1],w:o.w,h:o.h};n.p=nPlace(n);nSave();
 });
 nB.onclick=function(){nOpen(!nP.classList.contains("open"))};
@@ -135,7 +147,7 @@ function nDo(y,n,x,px,py){
   if(y==="new")nMake("",n);
   if(y==="close")nDrop(n);
   if(y==="copy")said(n.t||" ");
-  if(y==="dl")popShow('<button data-m="dlt" data-i="'+n.id+'">'+t("dlT")+'</button><button data-m="dlm" data-i="'+n.id+'">'+t("dlM")+"</button>",px-60,py,"mn",x&&x.isConnected&&x.closest(".notes")?x:null);
+  if(y==="dl")popShow('<button data-m="dlt" data-i="'+n.id+'">'+ui("file-text")+t("dlT")+'</button><button data-m="dlm" data-i="'+n.id+'">'+ui("hash")+t("dlM")+"</button>",px-60,py,"mn",x&&x.isConnected&&x.closest(".notes")?x:null);
   /* closed notes stay in the list until it is emptied */
   if(y==="wipe"){var gone=N.l.filter(function(q){return q.x});N.l=N.l.filter(function(q){return !q.x});nSave();drawNotes();toast(t("wiped"),t("undo"),function(){N.l=N.l.concat(gone);nSave();drawNotes()})}
   if(y==="old"){popShow('<p>'+t("oldN")+"</p>"+N.l.map(function(q){return q.x?'<button data-m="re" data-i="'+q.id+'">'+esc(nName(q))+"</button>":""}).join("")+'<button class="wp" data-m="wipe" data-i="'+n.id+'">'+ui("trash-2")+t("wipe")+"</button>",px,py,"mn",x&&x.isConnected&&x.closest(".notes")?x:null)}
@@ -152,7 +164,7 @@ function nMarks(n,now){
 function nCut(n){var P=[0,n.t.length];(n.m||[]).forEach(function(k){P.push(k[0],k[1])});return P.filter(function(v,i){return v>=0&&v<=n.t.length&&P.indexOf(v)===i}).sort(function(a,b){return a-b})}
 function nOn(n,a){return(n.m||[]).filter(function(k){return k[0]<=a&&k[1]>a}).map(function(k){return k[2]}).filter(function(k,i,A){return A.indexOf(k)===i}).sort()}
 function nView(n){
-  var e=nEls[n.id];if(!e)return;var v=$(".nv",e),a=$("textarea",e),on=!!(n.m&&n.m.length);e.classList.toggle("fmt",on);if(!on){v.textContent="";return}
+  var e=nEls[n.id];if(!e)return;if(window.markSync)markSync();var v=$(".nv",e),a=$("textarea",e),on=!!(n.m&&n.m.length);e.classList.toggle("fmt",on);if(!on){v.textContent="";return}
   var P=nCut(n),h="";for(var i=0;i<P.length-1;i++){var K=nOn(n,P[i]),x=esc(n.t.slice(P[i],P[i+1]));h+=K.length?'<span class="'+K.map(function(k){return"f-"+k}).join(" ")+'">'+x+"</span>":x}
   v.innerHTML=h+"\u200b";v.style.width=a.clientWidth+"px";v.scrollTop=a.scrollTop;
 }
@@ -235,22 +247,39 @@ nP.addEventListener("click",function(e){
 });
 /* right click on the top or bottom bar: the same buttons, plus the colour */
 nP.addEventListener("contextmenu",function(e){
-  var b=e.target.closest(".nt,.ng"),n=nOf(e.target);if(!b||!n)return;e.preventDefault();var c=n.c||"yellow",i='data-i="'+n.id+'"',old=N.l.some(function(q){return q.x});
+  var b=e.target.closest(".nt"),n=nOf(e.target);if(!b||!n)return;e.preventDefault();var c=n.c||"yellow",i='data-i="'+n.id+'"',old=N.l.some(function(q){return q.x});
   popShow([["new","newN","plus"],["copy","copy","copy"],["dl","dlN","download"]].concat(old?[["old","oldN","rotate-ccw"]]:[],[["close","shutN","x"]]).map(function(q){return '<button data-m="'+q[0]+'" '+i+">"+ui(q[2])+t(q[1])+"</button>"}).join("")+'<div class="cs" role="group" aria-label="'+t("colN")+'">'+NC.map(function(q){return '<button data-m="col" '+i+' data-c="'+q[0]+'" class="'+(q[0]===c?"on":"")+'" style="--k:'+q[1]+'" title="'+q[0]+'" aria-label="'+q[0]+'"></button>'}).join("")+"</div>",e.clientX+2,e.clientY+2,"mn",{x:e.clientX,y:e.clientY});
 });
 /* small floating menu, shared by the title menu and the quick actions */
 var popE=document.createElement("div");popE.className="pop";popE.hidden=true;popE.tabIndex=-1;document.body.appendChild(popE);
 /* Menus (right click, download, closed notes): they just appear in place, on a sheet of the same glass as the notes */
 var popUp=false,popT=0,popKb=false,popBox=null;
+var popArea=null,popR=0;
 function popShow(h,x,y,cls){
-  var was=popUp;clearTimeout(popT);popE.className="pop"+(cls?" "+cls:"")+(was?" now":"");popE.innerHTML='<div class="pin">'+h+"</div>";popE.hidden=false;popUp=true;
+  var was=popUp&&!calm.matches,from=popBox,old=was&&$(".pin:not(.gone)",popE);clearTimeout(popT);cancelAnimationFrame(popR);popArea=null;
+  popE.className="pop"+(cls?" "+cls:"")+(popUp?" now":"");popE.innerHTML='<div class="pin">'+h+"</div>";popE.hidden=false;popUp=true;
   popE.style.cssText="";var w=popE.offsetWidth,q=popE.offsetHeight,vw=document.documentElement.clientWidth;
-  popBox=[between(x,8,Math.max(8,vw-w-8)),between(y,8,Math.max(8,innerHeight-q-8)),w,q];popE.style.left=popBox[0]+"px";popE.style.top=popBox[1]+"px";
-  if(!/\btx\b/.test(cls||"")||popKb)popE.focus({preventScroll:true});popKb=false;popGlass(was?0:1);
+  popBox=[between(x,8,Math.max(8,vw-w-8)),between(y,8,Math.max(8,innerHeight-q-8)),w,q];
+  if(!/\btx\b/.test(cls||"")||popKb)popE.focus({preventScroll:true});popKb=false;
+  if(was)return popTurn(from,popBox,old);
+  popPut();popGlass(1);
 }
-function popGlass(a){if(glassPop)glassPop("m",popUp&&popBox,popUp?[popBox.concat(13)]:[],0,true,a)}
-function popHide(now){if(!popUp)return;popUp=false;clearTimeout(popT);if(now===true||calm.matches){popE.hidden=true;popGlass();return}popE.classList.add("bye");if(glassPop)glassPop("m",null,null,0,false,-1);popT=setTimeout(function(){popE.hidden=true;popGlass()},120)}
-glassHook.push(function(){if(popUp)popGlass()});
+function popPut(){popE.style.left=popBox[0]+"px";popE.style.top=popBox[1]+"px"}
+/* the open menu becomes the next one: same sheet, new shape, and the contents trade places inside it */
+function popTurn(A,B,old){
+  var pin=$(".pin",popE),t0=0,s=popE.style;pin.style.width=B[2]+"px";old.className="pin gone";old.style.cssText="width:"+A[2]+"px";popE.appendChild(old);
+  var x=Math.min(A[0],B[0]),y=Math.min(A[1],B[1]);popArea=[x,y,Math.max(A[0]+A[2],B[0]+B[2])-x,Math.max(A[1]+A[3],B[1]+B[3])-y];popBox=A.slice();
+  (function f(n){
+    if(!popUp)return;t0=t0||n;var u=c01((n-t0)/360),e=1-Math.pow(1-u,3.4),o=c01(u/.42),i=c01((u-.16)/.6);i=i*(2-i);
+    popBox=A.map(function(v,k){return v+(B[k]-v)*e});popPut();s.width=popBox[2]+"px";s.height=popBox[3]+"px";
+    old.style.opacity=1-o;old.style.transform="translateX("+(-16*o).toFixed(1)+"px)";old.style.filter="blur("+(3*o).toFixed(1)+"px)";
+    pin.style.opacity=i;pin.style.transform="translateX("+(18*(1-i)).toFixed(1)+"px)";pin.style.filter=i<1?"blur("+(3*(1-i)).toFixed(1)+"px)":"";
+    if(u<1){popGlass(0,u>0);popR=requestAnimationFrame(f)}else{old.remove();pin.style.cssText=s.width=s.height="";popArea=null;popBox=B;popGlass(0)}
+  })(performance.now());
+}
+function popGlass(a,keep){if(glassPop)glassPop("m",popUp&&(popArea||popBox),popUp?[popBox.concat(13)]:[],0,!keep,a)}
+function popHide(now){if(!popUp)return;popUp=false;clearTimeout(popT);cancelAnimationFrame(popR);popArea=null;if(now===true||calm.matches){popE.hidden=true;popGlass();return}popE.classList.add("bye");if(glassPop)glassPop("m",null,null,0,false,-1);popT=setTimeout(function(){popE.hidden=true;popGlass()},120)}
+glassHook.push(function(){if(popUp&&!popArea)popGlass()});
 document.addEventListener("pointerdown",function(e){if(popUp&&!popE.contains(e.target))popHide()},true);
 addEventListener("resize",function(){popHide(true)});
 popE.addEventListener("mousedown",function(e){if(/\btx\b/.test(popE.className))e.preventDefault()});

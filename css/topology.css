@@ -67,11 +67,11 @@
 /* session */
 .ses{border-radius:14px;background:var(--ex);overflow:hidden}
 .tp+.ses{margin-top:9px}
-.ses-c{margin:0;padding:9px 14px 0;font-size:11px;color:var(--dim)}
-.ex-b .ses pre{border:0;border-radius:0;background:none;padding:7px 0 11px;font-size:12px;line-height:1.6;color:var(--muted);cursor:text;scrollbar-width:thin}
+.ses-c{margin:0;padding:9px 14px 0;font-size:calc(11px*var(--z));color:var(--dim)}
+.ex-b .ses pre{border:0;border-radius:0;background:none;padding:7px 0 11px;font-size:calc(12px*var(--z));line-height:1.6;color:var(--muted);cursor:text;scrollbar-width:thin}
 .ses .sl{display:block;width:max-content;min-width:100%;padding:0 14px;white-space:pre;border-left:2px solid transparent}
 .ses .sl.in{color:var(--strong)}
 .ses .sl i{font-style:normal;color:var(--dim)}
 .ses .sl.k{border-color:var(--teal);background:color-mix(in srgb,var(--teal) 12%,transparent);color:var(--strong)}
-.ses-k{margin:0;padding:10px 14px 12px;border-top:1px solid var(--line);font-size:13px;line-height:1.6;color:var(--ink)}
-.ses-k code{font-size:12px;color:var(--strong)}
+.ses-k{margin:0;padding:10px 14px 12px;border-top:1px solid var(--line);font-size:calc(13px*var(--z));line-height:1.6;color:var(--ink)}
+.ses-k code{font-size:calc(12px*var(--z));color:var(--strong)}
