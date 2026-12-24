@@ -1,6 +1,11 @@
 /* the drawing inside each example */
-@keyframes tph{0%{opacity:.8;transform:scale(1)}80%,100%{opacity:0;transform:scale(1.28)}}
-@keyframes tpf{to{stroke-dashoffset:-10}}
+/* tkN: one step of a drawing with N steps */
+@keyframes tk1{0%{offset-distance:0%;opacity:0;animation-timing-function:ease-out}5.22%{offset-distance:0%;opacity:1;animation-timing-function:cubic-bezier(.45,0,.3,1)}32.17%{offset-distance:100%;opacity:1}39.13%{offset-distance:100%;opacity:1}43.48%,100%{offset-distance:100%;opacity:0}}
+@keyframes tk2{0%{offset-distance:0%;opacity:0;animation-timing-function:ease-out}3.64%{offset-distance:0%;opacity:1;animation-timing-function:cubic-bezier(.45,0,.3,1)}22.42%{offset-distance:100%;opacity:1}27.27%{offset-distance:100%;opacity:1}30.30%,100%{offset-distance:100%;opacity:0}}
+@keyframes tk3{0%{offset-distance:0%;opacity:0;animation-timing-function:ease-out}2.79%{offset-distance:0%;opacity:1;animation-timing-function:cubic-bezier(.45,0,.3,1)}17.21%{offset-distance:100%;opacity:1}20.93%{offset-distance:100%;opacity:1}23.26%,100%{offset-distance:100%;opacity:0}}
+@keyframes tk4{0%{offset-distance:0%;opacity:0;animation-timing-function:ease-out}2.26%{offset-distance:0%;opacity:1;animation-timing-function:cubic-bezier(.45,0,.3,1)}13.96%{offset-distance:100%;opacity:1}16.98%{offset-distance:100%;opacity:1}18.87%,100%{offset-distance:100%;opacity:0}}
+@keyframes tk5{0%{offset-distance:0%;opacity:0;animation-timing-function:ease-out}1.90%{offset-distance:0%;opacity:1;animation-timing-function:cubic-bezier(.45,0,.3,1)}11.75%{offset-distance:100%;opacity:1}14.29%{offset-distance:100%;opacity:1}15.87%,100%{offset-distance:100%;opacity:0}}
+@keyframes tk6{0%{offset-distance:0%;opacity:0;animation-timing-function:ease-out}1.64%{offset-distance:0%;opacity:1;animation-timing-function:cubic-bezier(.45,0,.3,1)}10.14%{offset-distance:100%;opacity:1}12.33%{offset-distance:100%;opacity:1}13.70%,100%{offset-distance:100%;opacity:0}}
 /* topology drawn for each command */
 .tp{margin:2px 0 10px;border:1px solid var(--line);border-radius:12px;background:var(--code);overflow:hidden}
 .tp-s{overflow:auto;scrollbar-width:thin;padding:10px 8px 6px}
@@ -18,16 +23,13 @@
 .topo .if.e{text-anchor:end}
 .topo .ln1{fill:none;stroke:var(--line2);stroke-width:1.6}
 .topo .ln1.off{stroke-dasharray:2 5}
-.topo .ah{fill:var(--teal)}
+.topo .ah{fill:var(--line2)}
 .topo .ah.hit{fill:var(--lv2)}
-.topo .way{stroke:var(--teal);stroke-width:1.8;stroke-dasharray:4 6;animation:tpf 1s linear infinite}
-.topo .way.rv{animation-direction:reverse}
 .topo .hit{stroke:var(--lv2);stroke-width:2.2}
 .topo .ah.hit{stroke:none}
 .topo .ll.hit{fill:var(--lv2);stroke:none;font-weight:600}
 .topo .on .b{stroke:var(--teal);stroke-width:1.8}
 .topo .hn .b{stroke:var(--lv2);stroke-width:2.2;fill:color-mix(in srgb,var(--lv2) 13%,var(--raise))}
-.topo .halo{fill:none;stroke:var(--lv2);stroke-width:1.5;transform-box:fill-box;transform-origin:center;animation:tph 2.2s ease-out infinite}
 .topo .yb{fill:var(--teal)}
 .topo .yt{font-size:10.5px;font-weight:650;fill:#04282b;text-anchor:middle}
 .topo use{color:var(--ink)}
@@ -43,9 +45,24 @@
 .tp{background:var(--ex);border-color:transparent;cursor:default}
 .tp{margin:0 0 10px;border-radius:14px}
 .tp-r{border-top-color:var(--ex-l)}
-.topo .zn{fill:color-mix(in srgb,var(--bg) 34%,transparent);stroke:var(--line2)}
+.topo .zn{fill:color-mix(in srgb,var(--bg) 34%,transparent);stroke:none}
 .topo .b{fill:color-mix(in srgb,var(--raise) 86%,var(--bg))}
 .topo .hn .b{fill:color-mix(in srgb,var(--lv2) 15%,var(--raise))}
+.topo .pk{opacity:0;offset-rotate:0deg}
+.topo .pk rect,.topo .pk circle{fill:var(--teal);stroke:var(--ex);stroke-width:2.5}
+.topo .pt{font:600 10px var(--mono);fill:#04282b;text-anchor:middle}
+.topo .no rect{fill:var(--lv4)}
+.topo .no .pt{fill:#fff}
+
+/* the example takes the whole row: drawing on the left, who is who on the right, session below */
+.cmd>.ex{grid-column:1/-1;margin-top:0}
+.ex-b{container-type:inline-size}
+@container (min-width:840px){
+.tp{display:grid;grid-template-columns:minmax(0,1fr) 300px;align-items:center}
+.tp-s{padding:16px 12px 14px}
+.tp-r{align-self:stretch;display:flex;flex-direction:column;justify-content:center;gap:9px;padding:14px 20px;border-top:0;border-left:1px solid var(--ex-l)}
+.tp-r>div{display:block;padding:0}
+}
 
 /* session */
 .ses{border-radius:14px;background:var(--ex);overflow:hidden}

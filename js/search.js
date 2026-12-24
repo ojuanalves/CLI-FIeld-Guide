@@ -52,48 +52,17 @@ function find(q){
   return{a:A.slice(0,24).map(function(x){return x[1]}),b:A.length>7?[]:B.slice(0,A.length?5:10).map(function(x){return x[1]}),k:tk2};
 }
 /* IP in the query: ready-made commands */
-var ipRe=/(?:^|[\s"'(,;=])((?:\d{1,3}\.){3}\d{1,3})(\/\d{1,2})?(?::(\d{1,5}))?(?=$|[\s"'),;])/g;
-/* understands: <src> [src port] <dst> [port] [tcp|443/tcp|https] [interface], in any reasonable order */
-var PORTS={https:[443,"tcp"],http:[80,"tcp"],ssh:[22,"tcp"],rdp:[3389,"tcp"],smb:[445,"tcp"],ldap:[389,"tcp"],ldaps:[636,"tcp"],smtp:[25,"tcp"],ftp:[21,"tcp"],telnet:[23,"tcp"],mysql:[3306,"tcp"],mssql:[1433,"tcp"],dns:[53,"udp"],ntp:[123,"udp"],snmp:[161,"udp"],sip:[5060,"udp"],syslog:[514,"udp"],radius:[1812,"udp"]};
-var PNUM={tcp:"6",udp:"17",icmp:"1",gre:"47",esp:"50"},PNAME={6:"tcp",17:"udp",1:"icmp",47:"gre",50:"esp"};
-var IFRE=/^(?:port\d+|(?:wan|lan|dmz|vlan|internal|mgmt|ha|x|s|lag|agg|lacp|bond|loopback|lo|npu|ppp|wwan|fortilink|eth|vl|tun|vpn|ipsec|sdwan)[-_.]?\w*\d[\w.\-]*|wan|lan|dmz|mgmt|internal|fortilink|ssl\.\w+)$/i;
 var S={src:"source origem",source:"source origem",origem:"source origem",dst:"destination destino",dest:"destination destino",destino:"destination destino",destination:"destination destino"};
-var refang=function(q){return q.replace(/(\d)\s*(?:\[\.\]|\(\.\)|\{\.\}|\[dot\]|\(dot\))\s*(?=\d)/gi,"$1.")};
 function ipActs(q){
-  var ips=[],sport="",port="",proto="",intf="",words=[],nums=[],seen=0,force=false,flip=false;
-  q=q.replace(/\bdiag\w*\s+firewall\s+iprope\s+lookup\b/i," iprope ").replace(/\b(vlan)\s+(\d{1,4})\b/i,"$1$2").replace(/(:\d{1,5})\/(tcp|udp)\b/gi,"$1 $2").replace(ipRe,function(_,ip,mask,p){if(!IPV.test(ip))return _;ips.push({ip:ip,mask:mask||"",p:p||""});return " \u0001 "});
-  if(!ips.length)return null;
-  var two=ips.length>1;
-  q.split(/[\s,;"'()]+/).filter(Boolean).forEach(function(k){
-    var l=k.toLowerCase(),m;
-    if(k==="\u0001"){seen++;force=false;return}
-    if(force&&!/^\d+$/.test(k)){intf=k;force=false;return}
-    if(/^(interface|intf|iface|via)$/.test(l)){force=true;return}
-    if(!seen&&two&&S[l]===S.dst){flip=true;return}
-    if(two&&S[l])return;
-    if(/^(e|and|to|para|->|=>|→|>|-|port|porta|any)$/.test(l))return;
-    if(m=l.match(/^(tcp|udp)[\/:]?(\d{1,5})$/)||l.match(/^(\d{1,5})\/(tcp|udp)$/)){var a=/\d/.test(m[1])?[m[2],m[1]]:[m[1],m[2]];if(+a[1]<65536){proto=a[0];nums.push([a[1],seen]);return}}
-    if(/^\d{1,5}$/.test(k)&&+k<65536){nums.push([k,seen]);return}
-    if(l in PNUM&&(two||l==="tcp"||l==="udp")){proto=l;return}
-    if(PORTS.hasOwnProperty(l)&&(two||l!=="telnet")){port=String(PORTS[l][0]);proto=proto||PORTS[l][1];return}
-    if(!intf&&IFRE.test(k)){intf=k;return}
-    words.push(k);
-  });
-  if(force)words.push("interface");
-  var A=two?nums.filter(function(n){return n[1]===1}):[],B=nums.filter(function(n){return A.indexOf(n)<0}).map(function(n){return n[0]});
-  if(two&&ips[1].p){sport=ips[0].p;port=ips[1].p}else if(two&&ips[0].p)sport=ips[0].p;else if(ips[0].p)port=ips[0].p;
-  if(A.length){if(B.length||port)sport=sport||A[0][0];else port=A[0][0]}
-  if(!port&&B.length)port=B.shift();
-  if(!proto&&B.length&&PNAME[B[0]])proto=PNAME[B.shift()];
-  words=words.concat(B);if(+sport===0)sport="";if(+port===0)port="";if(/icmp|gre|esp/.test(proto))port=sport="";
-  if(flip)ips=[ips[1],ips[0]].concat(ips.slice(2));
+  var o=READ.query(q);if(!o)return null;
+  var ips=o.ips,two=ips.length>1,sport=o.sport,port=o.port,proto=o.proto,intf=o.intf,words=o.words;
   var a=ips[0].ip,b=two&&ips[1].ip,net=ips[0].mask&&ips[0].mask!=="/32",R=[],P=port?{"dst-port":port}:{},rest=words.join(" ");
   var kwOf=function(r){return fold(r.l.join(" ")+" "+r.kw+" "+actCmd(r)+" "+(CMD[BID[r.id]||r.id]?CMD[BID[r.id]||r.id].cat.t.join(" "):""))};
   var fill=function(){R=[];
   var add=function(id,v,en,pt,kw){
     if(id==="_snf"){if(intf)v.ifc=intf;if(proto)v.proto=proto}
     if(id==="_flw"){if(proto)v.proto=proto;if(sport&&v.saddr)v.sport=sport}
-    if(id==="_ipr"){if(intf)v.intf=intf;if(proto)v.proto=PNUM[proto];if(sport&&v.src)v.sport=sport}
+    if(id==="_ipr"){if(intf)v.intf=intf;if(proto)v.proto=READ.pnum[proto];if(sport&&v.src)v.sport=sport}
     R.push({id:id,v:v,l:[en,pt],kw:kw||""})},mix=function(x){return Object.assign({},x,P)};
   if(net){
     var n1=a+ips[0].mask;
@@ -109,13 +78,13 @@ function ipActs(q){
     add("_ipr",{src:a,dst:b,dport:port},"Iprope lookup source to destination","Iprope lookup, origem para destino","iprope policy politica lookup");
     add("list-filtered-sessions",mix(Object.assign({"src-ip":a,"dst-ip":b},sport?{"src-port":sport}:{})),"Sessions source to destination","Sessões, origem para destino","session sessao");
     add("which-route-the-firewall-uses-for-an-ip",{ip:b},"Router info to destination","Rota até o destino","routing");
-    [a,b].forEach(function(p,i){if(pubIp(p)&&(!i||p!==a))add("_url",{ip:p},"Whois "+p,"Whois "+p,"whois who is quem dono owner asn as isp provedor provider geo location localizacao pais country cidade city abuse ipinfo")});
+    [a,b].forEach(function(p,i){if(READ.pub(p)&&(!i||p!==a))add("_url",{ip:p},"Whois "+p,"Whois "+p,"whois who is quem dono owner asn as isp provedor provider geo location localizacao pais country cidade city abuse ipinfo")});
     add("debug-ike-negotiation",{"local-ip":a,"peer-ip":b},"IKE debug local to peer","Debug IKE, local para peer","vpn ipsec");
   }else{
     add("_snf",{host:a,port:port},"Sniffer any direction","Captura, qualquer sentido","sniffer");
     add("_snf",{src:a,port:port},"Sniffer as source","Captura como origem","sniffer");
     add("_snf",{dst:a,port:port},"Sniffer as destination","Captura como destino","sniffer");
-    if(pubIp(a))add("_url",{ip:a},"Whois "+a,"Whois "+a,"whois who is quem dono owner asn as isp provedor provider geo location localizacao pais country cidade city abuse ipinfo");
+    if(READ.pub(a))add("_url",{ip:a},"Whois "+a,"Whois "+a,"whois who is quem dono owner asn as isp provedor provider geo location localizacao pais country cidade city abuse ipinfo");
     add("_flw",{saddr:a,dport:port},"Debug flow as source","Debug flow como origem","flow");
     add("_flw",{daddr:a,dport:port},"Debug flow as destination","Debug flow como destino","flow");
     add("_ipr",{src:a},"Iprope lookup as source","Iprope lookup como origem","iprope policy politica lookup");
@@ -159,14 +128,12 @@ function moreActs(q){
   }else if(/^(https?:\/\/)?([a-z0-9]([a-z0-9-]*[a-z0-9])?\.)+[a-z]{2,}(\/\S*)?$/i.test(q)&&!/^ssl\./i.test(q)){
     q=q.replace(/^https?:\/\//i,"").replace(/\/.*$/,"").toLowerCase();
     add("test-name-resolution",{fqdn:q},"Test name resolution","Testar resolução de nome");add("_png",{dst:q},"Ping","Ping");add("_trc",{dst:q},"Traceroute","Traceroute");add("find-an-fqdn-in-firewall-objects",{domain:q},"Find in FQDN objects","Achar nos objetos FQDN");
-  }else if(/\d/.test(q)&&q.length>3&&IFRE.test(q)){
+  }else if(/\d/.test(q)&&q.length>3&&READ.iface.test(q)){
     add("_snf",{ifc:q},"Capture on this interface","Captura nesta interface");add("interfaces-with-mtu-index-and-counters",{interface:q},"MTU and counters","MTU e contadores");
     if(/^(port|wan|x|s|lan|dmz|internal|mgmt|ha)\d+$/i.test(q))add("nic-details",{port:q},"Link, speed and errors","Link, velocidade e erros");
   }
   return R.length?{r:R,ip:q,rest:R[0].v.ifc?q:""}:null;
 }
-/* private, shared, loopback, documentation and multicast ranges have no owner to look up */
-function pubIp(ip){return !priv(ip)&&!/^(0|127|22[4-9]|23\d|24\d|25[0-5])\.|^169\.254\.|^192\.0\.[02]\.|^198\.(1[89]|51\.100)\.|^203\.0\.113\./.test(ip)}
 function actFull(r){
   if(r.id==="_url")return "https://ipinfo.io/"+r.v.ip;
   if(r.id==="_txt")return r.v.text;
@@ -197,8 +164,8 @@ function docRow(d,ks){
   return '<div class="r" role="option" id="r'+i+'" data-r="'+i+'">'+fi(d.ic)+"<div><b>"+mark(d.ti[0],ks)+'</b><span class="w">'+(d.k==="cmd"?esc(d.ctx[0]):d.k==="sec"?esc(d.de[0]):d.k==="ref"?t("ref"):"")+'</span><span class="c"'+(cm?"":' style="font-family:var(--sans);font-size:13.5px"')+">"+(cm?mark(cm,ks):d.k==="sec"?"":mark(plain(d.de[L]),ks))+'</span></div><div class="rs">'+(d.k==="cmd"?meter(d.o.lv):d.k==="ref"?ui("external-link"):"")+"</div></div>";
 }
 function draw(){
-  var raw=Q.value.trim(),q=refang(raw);if(!q){closeR();return}kbNav=0;
-  rows=[];sel=0;var h="",ac=ipActs(q)||moreActs(q),vl=vlActs(q);if(vl.length){if(ac)ac.r=/\d\.\d+\.\d/.test(q)?ac.r.concat(vl):vl.concat(ac.r);else ac={r:vl,ip:vl.map(function(r){return r.v.vlan}).join(", "),rest:q.replace(new RegExp(VLRE.source,"gi")," ").replace(/[\/,;]+/g," ").trim()}}if(q!==raw&&ac)ac.r=realIp((q.match(/(?:\d{1,3}\.){3}\d{1,3}/g)||[]).filter(function(p,i,A){return IPV.test(p)&&raw.indexOf(p)<0&&A.indexOf(p)===i})).concat(ac.r);var txt=ac?ac.rest:q;
+  var raw=Q.value.trim(),q=READ.refang(raw);if(!q){closeR();return}kbNav=0;
+  rows=[];sel=0;var h="",ac=ipActs(q)||moreActs(q),vl=vlActs(q);if(vl.length){if(ac)ac.r=/\d\.\d+\.\d/.test(q)?ac.r.concat(vl):vl.concat(ac.r);else ac={r:vl,ip:vl.map(function(r){return r.v.vlan}).join(", "),rest:q.replace(/\bvlan[ _.\-]*\d{1,4}(?!\d)/gi," ").replace(/[\/,;]+/g," ").trim()}}if(q!==raw&&ac){var im=q.match(/(?:\d{1,3}\.){3}\d{1,3}/g)||[];ac.r=withReal(ac.r,im.filter(function(p,i,A){return IPV.test(p)&&raw.indexOf(p)<0&&A.indexOf(p)===i}),im.length>1)}var txt=ac?ac.rest:q;
   var rowOf=function(r){
     if(r.id==="_url"){var j=rows.push({go:function(){runAct(r)},ti:r.l[0],d:{k:"ref",o:{},de:QD._url}})-1;h+='<div class="r" role="option" id="r'+j+'" data-r="'+j+'">'+fi("f-ip-address-management")+"<div><b>"+r.l[0]+'</b><span class="c" style="font-family:var(--sans);font-size:13px">'+t("whoP")+'</span></div><div class="rs">'+ui("external-link")+"</div></div>";return}
     var i=rows.push({go:function(){runAct(r)},cp:function(){var x=actFull(r),m=(x.match(/<[^<>]+>/g)||[]).map(function(q){return q.slice(1,-1)}).filter(function(q,i,a){return a.indexOf(q)===i});said(x,m.length?t("copied")+". "+t("left")+"<code>"+esc(m.join(", "))+"</code>":null)},full:function(){return actFull(r)},ti:r.l[0]})-1,z=rows[i].z=CMD[BID[r.id]||r.id],c=esc(actCmd(r));var vs=Object.keys(r.v).filter(function(k){return typeof r.v[k]==="string"&&r.v[k].length>1}).map(function(k){return esc(r.v[k]).replace(/[.*+?^${}()|[\]\\]/g,"\\$&")});if(vs.length)c=c.replace(new RegExp("(^|[^\\w.])("+vs.join("|")+")(?![\\w.]|-\\w)","g"),'$1<span class="ip">$2</span>');

@@ -16,6 +16,7 @@ fonts\inter.woff2
 icons\menu.js
 icons\topics.js
 img\favicon.svg
+img\robot.webp
 js\actions.js
 js\bar.js
 js\box.js
@@ -33,6 +34,7 @@ js\idle.js
 js\lookup.js
 js\notes.js
 js\pages.js
+js\reader.js
 js\robot.js
 js\search.js
 js\text.js

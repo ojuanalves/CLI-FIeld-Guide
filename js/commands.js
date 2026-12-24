@@ -41,7 +41,6 @@ function build(z){
   else if(opt&&!optOn&&z.id!=="list-filtered-sessions"&&z.id!=="web-filter-category-in-the-logs"&&z.cat.id!=="ping-traceroute")risk=t("nof");
   return{text:text,miss:miss,risk:risk};
 }
-var IPV=/^(25[0-5]|2[0-4]\d|1?\d?\d)(\.(25[0-5]|2[0-4]\d|1?\d?\d)){3}$/;
 function bad(n,v){
   if(!v)return false;
   if(/(^|-)ip(-[ab])?$/.test(n))return !IPV.test(v);
