@@ -4,7 +4,7 @@
 var botDo={};
 (function(){
 var B=$(".bot");if(!B)return;var P=function(c){return $("."+c,B)},R=Math.random,rnd=function(a,b){return a+R()*(b-a)},sg=function(){return R()<.5?-1:1},lim=function(v,a){return v<-a?-a:v>a?a:v};
-var el={};"all face eyes el er al ar sl sr earl earr shade glow hl hr kr hp".split(" ").forEach(function(c){el[c]=P(c)});
+var el={};"all face eyes el er al ar sl sr earl earr shade glow hl hr kr".split(" ").forEach(function(c){el[c]=P(c)});
 /* critically damped channels with a softened target, so moves ease in as well as out */
 var C={y:0,p:0,r:0,h:0,z:1,gx:0,gy:0,L:1,R:1,o:1,K:1100,x0:150,y0:690,r0:0,s0:0,x1:580,y1:690,r1:0,s1:0,F:0,a0:236,b0:552,a1:496,b1:552},S={};for(var k in C)S[k]={v:C[k],s:0,m:C[k],t:C[k],w:7};
 S.gx.w=S.gy.w=30;"x0 y0 r0 s0 x1 y1 r1 s1 F".split(" ").forEach(function(k){S[k].w=17});S.K.w=15;S.a0.w=S.a1.w=26;S.b0.w=S.b1.w=38;S.L.w=S.R.w=11;S.o.w=8;S.h.w=11;
@@ -60,7 +60,6 @@ function draw(){
       var px=S[q[0]].v,py=S[q[1]].v,ax=q[2]+sy*20,ay=462-sp*13+h,cx=(ax+px)/2+q[3]*(92-Math.abs(px-366)*.12),cy=Math.max(ay,py)+4,d="M"+f(ax)+" "+f(ay)+"Q"+f(cx)+" "+f(cy)+" "+f(px+q[3]*18)+" "+f(py-14);
       PW[i][0].setAttribute("d",d);PW[i][1].setAttribute("d",d);PW[i][2].setAttribute("transform","translate("+f(px)+" "+f(py)+") rotate("+f(q[3]*-7+S[q[0]].s*.012)+") scale("+q[3]*-1+" 1)")})}
   el.kr.setAttribute("height",f(700+S.K.v));
-  if(mood===2)el.hp.setAttribute("transform","translate("+f(sy*14+rnd(-5,5))+" "+f(rnd(-4,4))+")");
   stem(el.sl,el.al,A[0].a,67);stem(el.sr,el.ar,A[1].a,668);
   el.earl.setAttribute("transform","translate("+f(-sy*(sy<0?24:15))+" "+f(sp*10)+")");el.earr.setAttribute("transform","translate("+f(-sy*(sy>0?24:15))+" "+f(sp*10)+")");
   el.shade.setAttribute("opacity",f(c01(.42+sy*.4-sp*.4)));el.glow.setAttribute("transform","translate("+f(-sy*26)+" "+f(sp*12+Math.abs(r)*.5)+") rotate("+f(-r*.45)+" 366 360)");
@@ -83,38 +82,45 @@ function tick(now){
 var mood=0,taps=0,tapT=0,moodT=0,buzz=0;
 /* the red tone leaves slowly */
 function redOff(){var c=document.body.classList;if(!c.contains("redden"))return;c.remove("redden");c.add("unred");setTimeout(function(){c.remove("unred")},1700)}
-/* the skull lets go: the robot is back under it, still shaking its head, eyes shut. It slows down, blinks, and is itself again */
-function ache(ph){
-  mood=3;B.classList.remove("burn");B.classList.add("ache");redOff();S.h.t=0;S.o.w=16;S.o.t=S.o.v=S.o.m=.07;S.L.t=S.R.t=.94;S.gx.t=S.gy.t=0;S.y.t=0;S.p.t=-.18;S.r.w=7;var i=0;
+/* the anger leaves: it is dizzy, eyes shut. It slows down, blinks, and is itself again */
+function ache(){
+  mood=3;clearInterval(buzz);home();B.classList.remove("hell","mad");B.classList.add("ache");redOff();S.h.t=0;S.o.w=16;S.o.t=S.o.v=S.o.m=.07;S.L.t=S.R.t=.94;S.gx.t=S.gy.t=0;S.y.t=0;S.p.t=-.18;S.r.w=7;var i=0;
   osc={y:.62,p:.06,f:13,t:0,k:1.7};droop=9;S.r.t=9;
   buzz=setInterval(function(){i++;S.r.t=[-8,6,-4,2,0][i-1]||0},270);
   moodT=setTimeout(function(){S.o.w=5;S.o.t=.45;S.p.t=-.1;droop=4;
     moodT=setTimeout(function(){blink();S.o.w=9;S.o.t=1;S.L.t=S.R.t=1.1;S.p.t=.12;droop=0;kick(0,-60);kick(1,60);B.classList.remove("ache");
       moodT=setTimeout(calmDown,700)},620)},1150);
 }
-function calmDown(){droop=0;clearTimeout(moodT);clearInterval(buzz);mood=taps=0;B.classList.remove("mad","hell","gone");redOff();S.o.t=1;S.L.t=S.R.t=1;free()}
+function calmDown(){droop=0;clearTimeout(moodT);clearInterval(buzz);mood=taps=0;B.classList.remove("mad","hell","flat","ache");home();redOff();S.o.t=1;S.L.t=S.R.t=1;free()}
 /* a press goes back to the overview. Only quick presses, one right after the other, make it angry */
 B.addEventListener("click",function(e){
   e.preventDefault();if(mood>1||mode==="sleep")return;var now=performance.now();taps=now-tapT<480?taps+1:1;tapT=now;
   /* asked for at the third quick press; ready before the tenth */
-  if(taps===3){need("js/effects/skull.css?v=6c7f2af4");if(!calm.matches)need("js/effects/skull.js?v=a72badf9").then(function(){Hell.prepare()},function(){})}
+  if(taps===3){need("js/effects/devil.css?v=0c774e1d");if(!calm.matches)need("js/effects/devil.js?v=e78efb2f").then(function(){Fire.prepare()},function(){})}
   if(taps===1)go("overview");if(taps<3){if(mode)enter("");S.h.s-=230;kick(0,-90);kick(1,90);return}
   if(mode)enter("");mood=1;grab();B.classList.add("mad");
   S.o.w=16;S.o.t=.62-taps*.025;S.L.t=S.R.t=1;S.r.t=(taps%2?-1:1)*(3+taps*.6);osc={y:.12+taps*.03,p:0,f:24+taps,t:0};
   clearTimeout(moodT);
   if(taps<10){moodT=setTimeout(calmDown,1500);return}
-  /* on a slow connection it stays angry until the skull arrives, three seconds at most */
-  mood=2;var since=now;(function burn(){
-    var st=calm.matches?-1:window.Hell?Hell.state():0;if(st===0&&performance.now()-since<3000){moodT=setTimeout(burn,60);return}
-    if(st===1){var r=B.getBoundingClientRect();if(Hell.start({x:r.left+r.width/2+7,y:Math.max(62,r.top+r.height/2+24)},ache)){B.classList.remove("mad");B.classList.add("burn");document.body.classList.add("redden");return}}
-    drawn();
+  /* on a slow connection it stays angry until the fire arrives, three seconds at most */
+  mood=2;var since=now;(function wait(){
+    var st=calm.matches?-1:window.Fire?Fire.state():0;if(st===0&&performance.now()-since<3000){moodT=setTimeout(wait,60);return}
+    devil(st===1);
   })();
 });
-/* the plain version, drawn over the robot: when the fire cannot run or the system asks for less motion */
-function drawn(){
-  mood=2;B.classList.remove("mad");B.classList.add("hell");document.body.classList.add("redden");S.h.s-=420;S.r.t=0;S.gx.t=S.gy.t=S.y.t=0;kick(0,-150);kick(1,150);
-  /* dead still, then a sudden snap of the neck */
-  buzz=setInterval(function(){var q=R();if(q<.42){S.r.w=26;S.r.t=sg()*rnd(12,30);S.p.t=rnd(-.3,.1)}else if(q<.62)osc={y:rnd(.16,.3),p:rnd(0,.12),f:rnd(34,48),t:0};else if(q<.75){S.r.w=26;S.r.t=0}},430);moodT=setTimeout(calmDown,9000);
+/* red, horns out, much bigger, and shaking. It stands on a layer of its own, over the red tone, so it keeps its colours.
+   Without the fire (or when the system asks for less motion) the flames are the drawn ones */
+var lair=null;
+function home(){if(!lair)return;var l=lair;lair=null;l.gap.replaceWith(B);B.style.cssText="";l.link.classList.remove("hot");l.box.remove();if(window.Fire)Fire.stop()}
+function devil(fire){
+  mood=2;var r=B.getBoundingClientRect(),box=document.createElement("div"),gap=document.createElement("i"),link=B.closest(".brand"),K=2.75,cx=Math.max(92,r.left+r.width/2+44),cy=Math.max(118,r.top+r.height/2+78);
+  box.className="lair";gap.style.cssText="flex:none;width:"+r.width+"px;height:"+r.height+"px";B.replaceWith(gap);box.appendChild(B);document.body.appendChild(box);lair={box:box,gap:gap,link:link};link.classList.add("hot");
+  B.style.cssText="position:absolute;margin:0;left:"+r.left+"px;top:"+r.top+"px;width:"+r.width+"px;height:"+r.height+"px;--to:translate("+(cx-r.left-r.width/2)+"px,"+(cy-r.top-r.height/2)+"px) scale("+K+")";void B.getBoundingClientRect();
+  B.classList.remove("mad");B.classList.add("hell");B.classList.toggle("flat",!fire);document.body.classList.add("redden");
+  if(fire)Fire.start(box,{x:cx,y:cy,w:r.width*K});
+  S.h.s-=420;S.o.t=.85;S.r.t=0;S.L.t=S.R.t=1.15;S.gx.t=S.gy.t=S.y.t=0;kick(0,-150);kick(1,150);
+  buzz=setInterval(function(){osc={y:rnd(.08,.2),p:rnd(0,.1),f:rnd(24,34),t:0}},520);
+  moodT=setTimeout(function(){if(window.Fire)Fire.end();clearInterval(buzz);osc={y:.4,p:0,f:15,t:0,k:.9};moodT=setTimeout(function(){B.classList.add("back");B.classList.remove("hell","flat");redOff();moodT=setTimeout(function(){B.classList.remove("back");ache()},620)},900)},8000);
 }
 /* where the hands rest: hidden, over the eyes, or holding the edge it hides behind */
 function grab(){hold=1;plan=[];S.o.w=8}

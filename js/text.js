@@ -16,7 +16,8 @@ var T={
  notes:["Notes","Notas"], stop:["Stop debug","Parar debug"],
  theme:["Switch between light and dark theme","Alternar entre tema claro e escuro"], lang:["Mudar para português","Switch to English"],
  overview:["Overview","Visão geral"], scale:["Impact scale","Escala de impacto"],
- scaleP:["Check the level before running anything in production. Select one to see its commands.","Confira o nível antes de rodar em produção. Selecione um para ver os comandos."],
+ scaleP:["**Learn these five levels before you copy a command.** Every command here carries one. It says what can happen to the network when you press Enter. Select a level to see its commands.","**Entenda estes cinco níveis antes de copiar um comando.** Todo comando aqui traz um deles. Ele diz o que pode acontecer com a rede quando você aperta Enter. Selecione um nível para ver os comandos."],
+ scaleE:["Next to a command it looks like this:","Ao lado do comando, ele aparece assim:"],
  cats:["Commands by topic","Comandos por assunto"], cmds:["commands","comandos"], cmd1:["command","comando"],
  copy:["Copy","Copiar"], copied:["Copied","Copiado"], example:["Example","Exemplo"],
  
@@ -48,7 +49,7 @@ var T={
  tpYou:["You","Você"], tpOther:["Other side","Outro lado"], tpDir:["Direction","Sentido"], stopC:["Copied. Paste it to stop every debug.","Copiado. Cole para parar todo debug."]
 };
 /* names, titles and buttons stay in English; only what explains something follows the language */
-var DESC={};"lead scaleP hint fill clr nof hiddenP noneP ipZ ipN np nosave noClip savedP savedW sealT lockT whoP wiped lost noPop refP dAbP hi0 hi1 hi2 stopC lang dWhat dFill dEnter dOpen dStop dSniff dRep tpYou tpOther tpDir tpRes".split(" ").forEach(function(k){DESC[k]=1});
+var DESC={};"lead scaleP scaleE hint fill clr nof hiddenP noneP ipZ ipN np nosave noClip savedP savedW sealT lockT whoP wiped lost noPop refP dAbP hi0 hi1 hi2 stopC lang dWhat dFill dEnter dOpen dStop dSniff dRep tpYou tpOther tpDir tpRes".split(" ").forEach(function(k){DESC[k]=1});
 var t=function(k){return T[k][DESC[k]?L:0]};
 var LV=[
  {n:["None","Nenhum"],d:["Read only.","Só leitura."],w:["Run at any time","Rode a qualquer hora"]},

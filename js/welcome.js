@@ -34,13 +34,21 @@
     calm.matches?go():setTimeout(go,720);
   };
 })();
-/* the impact chart plays each time it comes into view */
+/* the impact chart plays once, the first time it is seen, and then stays */
 (function(){
   if(calm.matches||!window.IntersectionObserver)return;
-  var io=new IntersectionObserver(function(E){E.forEach(function(e){var c=e.target.classList;if(e.intersectionRatio>.3&&c.contains("wait")){c.remove("wait");c.add("go");setTimeout(function(){glassSync()},1500)}else if(!e.isIntersecting){c.remove("go");c.add("wait")}})},{threshold:[0,.3,.35]});
-  var shut=document.documentElement.classList.contains("gated"),on=function(){var s=$(".scale",main);if(s&&!s.dataset.io){s.classList.add("wait");if(shut)return;s.dataset.io=1;io.observe(s)}};
+  /* then it walks through the five levels, once. A pointer over them takes the lead */
+  var busy=false;
+  function tour(){var i=0;(function next(){if(busy||!cur||!cur.isConnected)return;if(i>4)return light(-1);light(i++);setTimeout(next,i===5?1900:1150)})()}
+  main.addEventListener("pointerover",function(e){var s=e.target.closest(".step");if(s&&e.pointerType!=="touch"){busy=true;light($$(".step",main).indexOf(s))}});
+  main.addEventListener("pointerout",function(e){var s=e.target.closest(".scale");if(s&&!s.contains(e.relatedTarget))light(-1)});
+  main.addEventListener("focusin",function(e){var s=e.target.closest(".step");if(s&&s.matches(":focus-visible")){busy=true;light($$(".step",main).indexOf(s))}});
+  main.addEventListener("focusout",function(e){if(e.target.closest(".step"))light(-1)});
+  var shut=document.documentElement.classList.contains("gated"),mo,cur=null,io=new IntersectionObserver(function(E){E.forEach(function(e){
+    if(e.target!==cur||e.intersectionRatio<=.3)return;var c=e.target.classList;io.disconnect();mo.disconnect();c.remove("wait");c.add("go");setTimeout(function(){c.remove("go");glassSync();tour()},1700)})},{threshold:[0,.3,.35]});
+  var on=function(){var s=$(".scale",main);if(!s||s===cur&&!shut)return;s.classList.add("wait");if(shut)return;cur=s;io.disconnect();io.observe(s)};
   /* behind the first notice it waits */
   addEventListener("entered",function(){shut=false;on()});
-  on();new MutationObserver(on).observe(main,{childList:true,subtree:true});
+  mo=new MutationObserver(on);mo.observe(main,{childList:true,subtree:true});on();
 })();
 if(store.get("notesOpen")&&innerWidth>1020)nOpen(true,true);

@@ -25,10 +25,9 @@ js\builders.js
 js\commands.js
 js\core.js
 js\crypto.js
+js\effects\devil.css
+js\effects\devil.js
 js\effects\fire-frames.js
-js\effects\skull-frames.js
-js\effects\skull.css
-js\effects\skull.js
 js\glass.js
 js\idle.js
 js\lookup.js

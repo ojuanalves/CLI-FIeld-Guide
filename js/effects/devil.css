@@ -1,0 +1,33 @@
+/* angry red robot. Loaded only when it is needed */
+@keyframes unr{from{opacity:.82}to{opacity:0}}
+@keyframes redp{to{opacity:.72}}
+@keyframes gl{0%,61%,70%,100%{text-shadow:none}62%{text-shadow:2px 0 #7a0000,-2px 0 #ff0000}65%{text-shadow:-3px 1px #7a0000}68%{text-shadow:1px -2px #ff0000}}
+/* its own layer, above the red tone */
+.lair{position:fixed;inset:0;z-index:63;pointer-events:none;overflow:hidden}
+.lair .bot{transform-origin:50% 50%;transition:transform .6s cubic-bezier(.3,1.45,.5,1);filter:drop-shadow(0 4px 5px rgba(20,0,0,.5))}
+.lair .bot.hell{transform:var(--to)}
+.lair .bot.back{transform:none;transition:transform .6s cubic-bezier(.5,0,.3,1)}
+.bot.hell .shades,.bot.back .shades,.bot.ache .shades{opacity:0!important;transition:none}
+.bot.hell .hz,.bot.hell .br,.bot.hell .gr,.bot.flat .hx,.bot.flat .hy{opacity:1}
+.bot.hell #bG stop:nth-child(1){stop-color:#ff9a6b}
+.bot.hell #bG stop:nth-child(2){stop-color:#ef3b24}
+.bot.hell #bG stop:nth-child(3){stop-color:#b3150f}
+.bot.hell #bG stop:nth-child(4){stop-color:#5c0606}
+.bot.hell #bE stop:nth-child(1),.bot.hell #bB stop:nth-child(2){stop-color:#d62a1a}
+.bot.hell #bE stop:nth-child(2),.bot.hell #bB stop:nth-child(3){stop-color:#5c0606}
+.bot.hell #bB stop:nth-child(1){stop-color:#ffb08a}
+.bot.hell #bF stop:nth-child(1){stop-color:#3b0d0d}
+.bot.hell #bF stop:nth-child(2){stop-color:#2a0808}
+.bot.hell #bF stop:nth-child(3){stop-color:#150303}
+.bot.hell #bY stop:nth-child(1){stop-color:#fff27a}
+.bot.hell #bY stop:nth-child(2){stop-color:#ff8a00}
+.bot.hell .sl,.bot.hell .sr{stroke:#8f1410}
+.bot.hell .br path{stroke:#ff5a2a}
+.bot.hell .hz path{fill:#2a0606;stroke:#ff8a45;stroke-width:9;stroke-linejoin:round}
+.bot.flat .fl{animation-play-state:running}
+.brand.hot>span{transform:translateX(92px);color:#ff3a2a;animation:gl 1.7s steps(1) infinite}
+.h-fire{position:absolute;pointer-events:none}
+body.redden::after{opacity:.9;visibility:visible;transition:opacity .5s ease-out;animation:redp 1.6s .5s ease-in-out infinite alternate}
+body.unred::after{visibility:visible;animation:unr 1.6s ease-in-out both}
+@media (prefers-reduced-motion:reduce){body.redden::after{animation:none}}
+@media print{.lair{display:none!important}}

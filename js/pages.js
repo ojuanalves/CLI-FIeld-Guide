@@ -3,11 +3,17 @@
 /* ---------- views ---------- */
 var view=null,ipv=store.get("iprope")||{proto:"6"};
 var vis=function(z){return hiddenC.indexOf(z.id)<0};
+/* the line inside each bar is the network while the command runs: still, a ripple, busy, cut, and gone */
+function wave(i){var p=["M0 20H200","M0 20H36q4-7 8 0t8 0H136q4-7 8 0t8 0H200","M0 20q8.3-20 16.7 0t16.700 0 16.600 0 16.700 0 16.700 0 16.600 0 16.700 0 16.700 0 16.600 0 16.700 0 16.700 0 16.600 0","M0 20H10L15 6 21 35 27 13 31 20H44L49 3 56 37 62 20H78L82 11 87 27 91 20H110L115 6 121 35 127 13 131 20H144L149 3 156 37 162 20H178L182 11 187 27 191 20H200","M0 20H6L11 4 17 36 23 8 28 32 33 14 37 20H100H106L111 4 117 36 123 8 128 32 133 14 137 20H200"][i];return '<svg viewBox="0 0 200 40" preserveAspectRatio="none"><path vector-effect="non-scaling-stroke" d="'+p+'"/></svg>'}
+/* how a level is written next to a command, with a real one */
+var SMP=["get system status","diagnose sniffer packet any 'host 10.10.14.139' 4 0 l","diagnose debug flow trace start 100",'diagnose vpn ike gateway clear name "VPN_DC-01"',"execute reboot"];
+function sample(i){return '<span class="pop1">'+meter(i)+"</span><code class=\"pop1\">"+esc(SMP[i])+"</code>"}
+function light(i){var s=$(".scale",main),m=$(".sm",main);if(!s||!m)return;$$(".step",s).forEach(function(e,k){e.classList.toggle("lit",k===i)});if(i<0)return void s.removeAttribute("data-on");s.dataset.on=i;if(m._i!==i){m._i=i;m.innerHTML=sample(i)}}
 function home(){
   var h='<header class="ph"><div><h1>CLI Assistant</h1><p class="lead">'+t("lead")+"</p></div></header>";
-  h+='<section class="sec" id="impact-scale"><h2>'+fi(X.impact)+t("scale")+'</h2><p class="sec-p">'+t("scaleP")+'</p><div class="scale">';
-  LV.forEach(function(l,i){var n=ALL.filter(function(z){return z.lv===i}).length;h+='<a class="step l'+i+'" href="#impact-'+i+'"><span class="stair" aria-hidden="true"><i style="--n:'+i+'"></i></span><strong>'+l.n[0]+'</strong><span class="wt">'+l.d[L]+'</span><span class="when">'+l.w[L]+'</span><span class="n">'+n+" "+t("cmds")+"</span></a>"});
-  h+='</div></section><section class="sec"><h2 style="margin-bottom:20px">'+fi(X.home)+t("cats")+"</h2>";
+  h+='<section class="sec key" id="impact-scale"><h2>'+fi(X.impact)+t("scale")+'</h2><p class="sec-p">'+md(t("scaleP"))+'</p><div class="scale">';
+  LV.forEach(function(l,i){var n=ALL.filter(function(z){return z.lv===i}).length;h+='<a class="step l'+i+'" href="#impact-'+i+'"><span class="stair" aria-hidden="true"><i style="--n:'+i+'">'+wave(i)+'</i></span><strong>'+l.n[0]+'</strong><span class="wt">'+l.d[L]+'</span><span class="when">'+l.w[L]+'</span><span class="n">'+n+" "+t("cmds")+"</span></a>"});
+  h+='</div><p class="smp"><span>'+t("scaleE")+'</span><span class="sm">'+sample(4)+'</span></p></section><section class="sec"><h2 style="margin-bottom:20px">'+fi(X.home)+t("cats")+"</h2>";
   G.forEach(function(g){h+='<div class="dir"><h3>'+fi(g.ic)+g.t[0]+"</h3><div>"+g.c.map(function(c){return '<a href="#cat-'+c.id+'">'+fi(c.ic)+"<span><b>"+c.t[0]+"</b>"+c.d[L]+"</span></a>"}).join("")+"</div></div>"});
   h+='<div class="dir"><h3>'+t("ref")+"</h3><div>"+REF.map(function(x){return '<a class="nofi" href="'+x[1]+'" target="_blank" rel="noopener"><span><b>'+x[0]+ui("ne")+"</b>"+x[3][L]+"</span></a>"}).join("")+"</div></div>";
   h+="</section>";

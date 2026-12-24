@@ -4,31 +4,48 @@
 
 # CLI Assistant
 
-CLI commands for FortiGate, FortiAnalyzer, FortiManager and FortiAuthenticator, ready to copy. Each one says what it does and how much it can affect your environment, in English and Portuguese.
+A FortiGate is dropping traffic, somebody is waiting on the call, and you know the command exists but not how it's written. This page is for that moment.
 
-Live page: https://ojuanalves.github.io/CLI-Assistant/
+It has about 170 troubleshooting commands for FortiGate, FortiAnalyzer, FortiManager and FortiAuthenticator. You fill in the IP, copy, paste. The explanations come in English or Portuguese.
 
-## What is in each folder
+**Open it here: https://ojuanalves.github.io/CLI-Assistant/**
 
-| Folder | What it holds |
-| --- | --- |
-| `index.html` | The page itself: bar, robot, first notice |
-| `commands/` | The commands, one file per menu, `examples.js` with the sample session of each command and `drawings.js` with the network drawings |
-| `icons/` | Official Fortinet icons: `menu.js` for menus, `topics.js` for submenus and drawings |
-| `css/` | Look: page, notes, drawings, first notice |
-| `js/` | Behavior, one file per part: `reader.js` understands the addresses and ports you write, then search, notes, builders, robot, liquid glass |
-| `js/effects/` | Easter egg, only downloaded when it is used |
-| `fonts/`, `img/` | Inter and Geist Mono, the tab icon and the robot above |
+## Read the impact scale first
 
-There is nothing to build or install. Open `index.html` in a browser and it works, offline too.
+Some of these commands only read information. Others drop every session on the box. They can look almost the same when you're in a hurry, so each one is marked with a level:
 
+| Level | What can happen | When to run it |
+| --- | --- | --- |
+| None | It only reads | Any time |
+| Low | Long output, or a filtered capture | Any time, and stop it when you're done |
+| Medium | Uses CPU | Outside peak hours |
+| High | Cuts a flow, a user or a tunnel | With a change request |
+| Outage | Takes down a service or the whole unit | In a maintenance window |
 
-## Disclaimer
+## Finding things
 
-All commands were collected from publicly available sources. This is a non-profit project.
+Type what you remember. Short forms work (`di sys top`), and so do most typos.
 
-Only run these commands on equipment you have been authorized to work on beforehand. Some of them interrupt traffic, drop sessions or tunnels, or take a whole unit offline. The author accepts no responsibility for any damage caused by running them in environments without prior authorization.
+You can also paste addresses straight into the search. `10.50.60.10 192.168.99.100 5443 VLAN_10` gives you the iprope lookup, the sniffer and the debug flow already filled in, because it reads the last number as the destination port and `VLAN_10` as the interface. It copes with lines copied from a sniffer or a log, and with addresses typed badly.
 
-The impact levels are a reference and don't replace your own judgment or your change management process. Check the official documentation for your firmware version and test before touching production.
+Every command has a sample session, so you know what the output should look like and which line matters. If traffic crosses more than one device, there's a small drawing of the path too.
 
-This project is not affiliated with or endorsed by Fortinet. Fortinet, FortiGate, FortiOS, FortiAnalyzer and FortiManager are trademarks of Fortinet, Inc.
+## Notes
+
+There's a notepad for the ticket you're working on. Select an IP inside a note and it offers the commands for that address.
+
+Notes stay encrypted in your own browser. The page has no server behind it and no tracking. The only thing that leaves is a Whois lookup, which opens ipinfo.io in another tab if you click it.
+
+## Running your own copy
+
+Download the folder and open `index.html`. It works offline and there's nothing to install.
+
+If you want to change something, the commands are in `commands/`, one file per menu. The sample sessions are in `commands/examples.js` and the drawings in `commands/drawings.js`. The code that reads addresses and ports is `js/reader.js`. The rest of `js/` and `css/` is the page itself.
+
+## Before you blame the page
+
+The commands come from public sources, and this is a non-profit project. Firmware versions differ, so check Fortinet's documentation for yours and test before you touch production.
+
+Only run them on equipment you've been authorized to work on. Some interrupt traffic or take a unit offline, and the author isn't responsible for damage caused by running them without that authorization. The levels above are a reference. They don't replace your judgment or your change process.
+
+This project isn't affiliated with or endorsed by Fortinet. Fortinet, FortiGate, FortiOS, FortiAnalyzer, FortiManager and FortiAuthenticator are trademarks of Fortinet, Inc.
