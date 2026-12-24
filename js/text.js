@@ -4,7 +4,7 @@
 var L=store.get("lang")==="pt"?1:0;
 var T={
  subm:["Show or hide submenu","Mostrar ou ocultar submenu"],
- lead:["Copy-ready commands for FortiGate, FortiAnalyzer and FortiManager. Each one says what it does and what it does to your environment.","Comandos prontos para copiar de FortiGate, FortiAnalyzer e FortiManager. Cada um diz o que faz e qual o efeito no ambiente."],
+ lead:["Copy-ready commands for FortiGate, FortiAnalyzer, FortiManager and FortiAuthenticator. Each one says what it does and what it does to your environment.","Comandos prontos para copiar de FortiGate, FortiAnalyzer, FortiManager e FortiAuthenticator. Cada um diz o que faz e qual o efeito no ambiente."],
  sub:["FortiOS 7.2 to 7.6","FortiOS 7.2 a 7.6"],
  search:["Search a command, symptom or IP","Busque um comando, sintoma ou IP"], hi0:["Good morning","Bom dia"], hi1:["Good afternoon","Boa tarde"], hi2:["Good evening","Boa noite"],
  sendN:["Send to notes",""], toN:["Added to notes",""], ref:["Reference",""], refP:["Official Fortinet pages. Each one opens in a new tab.","Páginas oficiais da Fortinet. Cada uma abre em uma nova aba."],
@@ -45,7 +45,7 @@ var T={
  dDo:["What it does",""], dHow:["How to use",""], dFx:["Effect on the environment",""], dIn:["Commands inside",""],
  dFill:["Fill in: ","Preencha: "], dEnter:["Press `Enter` to copy it and paste it in the CLI.","Aperte `Enter` para copiar e cole na CLI."], dOpen:["Open it, fill in the fields and copy.","Abra, preencha os campos e copie."],
  dRep:["Cause the problem again and read the output.","Provoque o problema de novo e leia a saída."], dStop:["When done, use **Stop debug**.","Ao terminar, use o **Stop debug**."], dSniff:["`Ctrl+C` ends the capture.","`Ctrl+C` encerra a captura."],
- tpYou:["You","Você"], tpOther:["Other side","Outro lado"], tpDir:["Direction","Sentido"], tpRes:["Result","Resultado"], stopC:["Copied. Paste it to stop every debug.","Copiado. Cole para parar todo debug."]
+ tpYou:["You","Você"], tpOther:["Other side","Outro lado"], tpDir:["Direction","Sentido"], stopC:["Copied. Paste it to stop every debug.","Copiado. Cole para parar todo debug."]
 };
 /* names, titles and buttons stay in English; only what explains something follows the language */
 var DESC={};"lead scaleP hint fill clr nof hiddenP noneP ipZ ipN np nosave noClip savedP savedW sealT lockT whoP wiped lost noPop refP dAbP hi0 hi1 hi2 stopC lang dWhat dFill dEnter dOpen dStop dSniff dRep tpYou tpOther tpDir tpRes".split(" ").forEach(function(k){DESC[k]=1});

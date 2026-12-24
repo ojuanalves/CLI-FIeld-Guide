@@ -1,6 +1,7 @@
 commands\automation.js
 commands\diagnostics.js
 commands\drawings.js
+commands\examples.js
 commands\management.js
 commands\network.js
 commands\security.js
@@ -28,6 +29,7 @@ js\effects\skull-frames.js
 js\effects\skull.css
 js\effects\skull.js
 js\glass.js
+js\idle.js
 js\lookup.js
 js\notes.js
 js\pages.js

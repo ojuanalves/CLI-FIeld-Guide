@@ -1,6 +1,6 @@
 # CLI Assistant
 
-CLI commands for FortiGate, FortiAnalyzer and FortiManager, ready to copy. Each one says what it does and how much it can affect your environment, in English and Portuguese.
+CLI commands for FortiGate, FortiAnalyzer, FortiManager and FortiAuthenticator, ready to copy. Each one says what it does and how much it can affect your environment, in English and Portuguese.
 
 Live page: https://ojuanalves.github.io/CLI-FIeld-Guide/
 
@@ -9,7 +9,7 @@ Live page: https://ojuanalves.github.io/CLI-FIeld-Guide/
 | Folder | What it holds |
 | --- | --- |
 | `index.html` | The page itself: bar, robot, first notice |
-| `commands/` | The commands, one file per menu, and `drawings.js` with the drawing of each example |
+| `commands/` | The commands, one file per menu, `examples.js` with the sample session of each command and `drawings.js` with the network drawings |
 | `icons/` | Official Fortinet icons: `menu.js` for menus, `topics.js` for submenus and drawings |
 | `css/` | Look: page, notes, drawings, first notice |
 | `js/` | Behavior, one file per part: search, notes, builders, robot, liquid glass |
@@ -18,7 +18,6 @@ Live page: https://ojuanalves.github.io/CLI-FIeld-Guide/
 
 There is nothing to build or install. Open `index.html` in a browser and it works, offline too.
 
-`Publish on GitHub Pages.bat` sends the whole folder to this repository and waits for the site to update. `files.txt` lists what the page needs, so nothing is sent while a file is still missing.
 
 ## Disclaimer
 

@@ -178,7 +178,7 @@
         "Tira o FortiAnalyzer de uso durante a verificação. Faça snapshot antes."
        ],
        "d": ["Runs a file system check on the log disk.","Faz a verificação do sistema de arquivos no disco de logs."],
-       "x": [{"v":"","l":["diagnose fsck harddisk"]}]
+       "x": [{"v":"","l":["diagnose system fsck harddisk"]}]
       }
      ],
      "ic": "f-hard-drive"
@@ -268,6 +268,65 @@
     }
    ],
    "ic": "f-fortimanager"
+  },
+  {
+   "id": "fortiauthenticator",
+   "t": ["FortiAuthenticator","FortiAuthenticator"],
+   "d": ["Find an LDAP user and restart the services.","Encontrar um usuário no LDAP e reiniciar os serviços."],
+   "s": [
+    {
+     "id": "fac-ldap",
+     "t": ["LDAP users","Usuários do LDAP"],
+     "c": [
+      {
+       "id": "fac-ldap-user-filter",
+       "lv": 0,
+       "t": ["Find a user in LDAP","Encontrar um usuário no LDAP"],
+       "i": ["None. It only searches.","Nenhum. Só pesquisa."],
+       "d": [
+        "Filter for the GUI, not a CLI command. Paste it in the filter field of **Authentication > User Management > Remote Users > Import**, or in a **Remote User Sync Rule**.",
+        "Filtro para a GUI, não é comando de CLI. Cole no campo de filtro em **Authentication > User Management > Remote Users > Import**, ou em uma **Remote User Sync Rule**."
+       ],
+       "x": [{"v":"","l":["(&(objectCategory=Person)(sAMAccountName=<username>))"]}],
+       "n": [
+        "`*` works as a wildcard: `sAMAccountName=ppa*` brings everyone who starts with ppa.",
+        "`*` funciona como coringa: `sAMAccountName=ppa*` traz todos que começam com ppa."
+       ]
+      }
+     ],
+     "ic": "f-ldap-ad-server"
+    },
+    {
+     "id": "fac-restart",
+     "t": ["Restart services","Reiniciar serviços"],
+     "c": [
+      {
+       "id": "fac-authentication-restart",
+       "lv": 4,
+       "t": ["Restart authentication","Reiniciar a autenticação"],
+       "i": [
+        "No login that depends on the FortiAuthenticator works during the restart, usually 1 to 2 minutes.",
+        "Nenhum login que depende do FortiAuthenticator funciona durante o reinício, normalmente de 1 a 2 minutos."
+       ],
+       "d": ["Restarts the RADIUS service, which handles every authentication.","Reinicia o serviço RADIUS, que trata todas as autenticações."],
+       "x": [{"v":"","l":["diagnose authentication restart"]}]
+      },
+      {
+       "id": "fac-web-restart",
+       "lv": 3,
+       "t": ["Restart the GUI","Reiniciar a GUI"],
+       "i": [
+        "Cuts admin logins, SAML and the portals until it is back. RADIUS keeps answering.",
+        "Derruba o login de admin, o SAML e os portais até voltar. O RADIUS continua respondendo."
+       ],
+       "d": ["Restarts the web services. Use it when the GUI hangs and the CLI still answers.","Reinicia os serviços web. Use quando a GUI trava e a CLI ainda responde."],
+       "x": [{"v":"","l":["diagnose web restart"]}]
+      }
+     ],
+     "ic": "f-needs-update"
+    }
+   ],
+   "ic": "f-2fa"
   }
  ],
  "ic": "f-central-management"

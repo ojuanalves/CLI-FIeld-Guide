@@ -1,7 +1,7 @@
 /* iprope lookup form */
 "use strict";
 /* ---------- policy lookup ---------- */
-var glassPills=function(){},glassKick=function(){},glassSync=function(){},calm=matchMedia("(prefers-reduced-motion:reduce)");
+var glassPills=function(){},glassKick=function(){},glassSync=function(){},glassRest=function(){},calm=matchMedia("(prefers-reduced-motion:reduce)");
 var c01=function(x){return x<0?0:x>1?1:x},sst=function(a,b,x){x=c01((x-a)/(b-a));return x*x*(3-2*x)};
 function ipHTML(z){
   var f=function(k,ph){return '<label class="f">'+t(k)+'<input data-k="'+k+'" value="'+esc(ipv[k]||"")+'" placeholder="'+ph+'" spellcheck="false" autocomplete="off" autocapitalize="off"></label>'};

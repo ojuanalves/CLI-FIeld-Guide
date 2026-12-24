@@ -637,3 +637,17 @@ html:not(.glass-on) .bc{border-radius:15px;background:color-mix(in srgb,var(--ra
 .tkb .k .kt{fill:#fff;transition:transform .06s,fill .1s}
 .tkb .k.on .kt{fill:#63e3e4;transform:translateY(3px)}
 .typing .arm2{opacity:0}
+
+/* the official line is 4 units of 192: under half a pixel in the menu. Small sizes get a heavier line, and every size is a whole pixel */
+[id^="f-"] [fill="currentColor"]{stroke:currentColor;stroke-width:var(--ib,0px);stroke-linejoin:round}
+.fi{--ib:3px}
+.nav .fi,.btn .fi{width:20px;height:20px;--ib:4px}
+.sub .fi,.g-h .fi{width:18px;height:18px;--ib:4px}
+.kb .fi,.dir h3 .fi{width:22px;height:22px;--ib:3.4px}
+.dir a .fi{width:32px;height:32px;--ib:1.8px}
+.sec>h2 .fi{--ib:2.6px}
+.ph .fi{--ib:1px}
+.topo use{--ib:1.8px}
+.nav .fi,.sub .fi{margin-block:-1px}
+/* window without focus or tab hidden (js/idle.js) */
+.idle *,.idle *::before,.idle *::after{animation-play-state:paused!important}
