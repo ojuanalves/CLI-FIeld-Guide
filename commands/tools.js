@@ -1,5 +1,5 @@
 /* Tools menu: IPsec Orchestrator. The form is in js/tunnel.js and the commands in js/ipsec.js */
-(window.GUIDE=window.GUIDE||[]).unshift({
+(window.GUIDE=window.GUIDE||[]).push({
  "id": "tools",
  "t": ["Tools","Ferramentas"],
  "c": [

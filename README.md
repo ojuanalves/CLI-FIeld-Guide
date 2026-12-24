@@ -24,13 +24,13 @@ Every command is classified by its effect on the environment. Check the level be
 
 | Menu | Topics |
 | --- | --- |
-| Tools | IPsec Orchestrator |
 | Diagnostics | Debug flow, iprope lookup, packet sniffer, sessions, ping and traceroute |
 | System | Status, interfaces and hardware, sudo, HA, upgrade snapshot and compare, firmware upgrade |
 | Network | Routing (static, BGP, OSPF), ARP, NAT, DNS, DHCP, SD-WAN |
 | Security | Firewall policy, IPsec and SSL VPN, authentication (LDAP, SAML, FSSO, EMS, ZTNA), web filter, logging |
 | Management | FortiAnalyzer, FortiManager, FortiAuthenticator |
 | Automation | Automation stitches, REST API |
+| Tools | IPsec Orchestrator |
 
 ## IPsec Orchestrator
 

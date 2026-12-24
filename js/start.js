@@ -22,13 +22,13 @@ parts:[
  "page/layout.js?v=a0cce329"],
 /* commands of each menu, then what makes the page work */
 scripts:[
- "commands/tools.js?v=f4418f80",
  "commands/diagnostics.js?v=ba39b70c",
  "commands/system.js?v=39d7f2fa",
  "commands/network.js?v=d2ffb627",
  "commands/security.js?v=13859314",
  "commands/management.js?v=ebaf4f14",
  "commands/automation.js?v=17bc6c33",
+ "commands/tools.js?v=9f5ac867",
  "commands/snapshot.js?v=03794bbf",
  "commands/drawings.js?v=6aa3e0b4",
  "commands/examples.js?v=2e3dd0c7",
