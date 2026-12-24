@@ -28,6 +28,7 @@ function setLines(z,a){if(a)edits[key(z)]=a;else delete edits[key(z)];store.set(
 function fval(z,raw){var p=raw.split("="),v=(vals[z.id]||{})[p[0]];return v||p[1]||""}
 function isSkip(z,ln){if(ln.t.charAt(0)!=="?")return false;var m,any=false;TOK.lastIndex=0;while((m=TOK.exec(ln.t)))if(!fval(z,m[1]||m[2]))any=true;return any}
 function build(z){
+  if(z.id===SPID)return{text:snapText(),miss:[],risk:""};if(z.id===CPID)return{text:"diff pre.txt post.txt",miss:[],risk:""};
   var out=[],miss=[],opt=0,optOn=0;
   lines(z).forEach(function(ln){
     if(ln.t.charAt(0)==="?"){opt++;if(!ln.h&&!isSkip(z,ln))optOn++}

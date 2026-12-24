@@ -60,7 +60,7 @@ function render(force){
     main.innerHTML=view==="home"?home():/^impact/.test(view)?levelV(+view.slice(7)):catV(CAT[view.slice(4)]);
     var c=CAT[view.slice(4)];document.title=(view==="home"?"":(c?c.t[0]:LV[+view.slice(7)].n[0])+" | ")+"CLI Assistant";
   }
-  snPaint();flPaint();paintIpr();obPaint();
+  snPaint();flPaint();paintIpr();obPaint();snapPaint();
   if(force)window.scrollTo(0,y);
   else if(r.at){var el=document.getElementById(r.at);if(el){spyAt=el.tagName==="H2"?el.id:null;seat(el,same);if(r.fl||el.tagName==="H2"){el.classList.remove("flash");void el.offsetWidth;el.classList.add("flash")}}}
   else window.scrollTo(0,0);

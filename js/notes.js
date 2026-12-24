@@ -126,6 +126,10 @@ nP.addEventListener("pointerdown",function(e){
   }
   addEventListener("pointermove",mv);addEventListener("pointerup",up);addEventListener("pointercancel",up);
 });
+/* outline of a sheet with the corner gone. Where the crease meets each edge the turn is round, like the other corners.
+   X, Y: the corner; f: size of the fold; R: how far the shape goes to the right and down; O: where it starts */
+function foldPath(X,Y,f,R,O){var q=Math.min(12,f*.42),k=q*.707,n=function(v){return v.toFixed(2)};
+  return 'path("M'+O+" "+O+"H"+n(X+1)+"V"+n(Y-f-q)+"Q"+n(X+.4)+" "+n(Y-f)+" "+n(X-k)+" "+n(Y-f+k)+"L"+n(X-f+k)+" "+n(Y-k)+"Q"+n(X-f)+" "+n(Y+.4)+" "+n(X-f-q)+" "+n(Y+1)+"H"+O+'Z")'}
 /* the corner is a small spring: it folds in when held, and lies flat again when let go */
 function nFold(e,to){
   e._ft=to;if(calm.matches||e._fr)return;var last=0,v=e._fold||0,s=0;
@@ -133,7 +137,9 @@ function nFold(e,to){
     var dt=last?Math.min(.034,(now-last)/1000):.016;last=now;
     for(var i=0;i<4;i++){s+=((e._ft-v)*300-2*.72*17.3*s)*dt/4;v+=s*dt/4;if(v<0){v=0;s=0}}
     var done=Math.abs(e._ft-v)<.15&&Math.abs(s)<4;if(done)v=e._ft;
-    e._fold=v;e.style.setProperty("--f",v.toFixed(2)+"px");e.classList.toggle("fold",v>.4);glassKick(0);
+    e._fold=v;e.style.setProperty("--f",v.toFixed(2)+"px");
+    var k=$(".nk i",e),q=Math.min(12,v*.42),d=q*.707,r=Math.min(12,v*.5);if(k)k.style.clipPath='path("M'+r+" 0H"+(v-q)+"Q"+v+" 0 "+(v-d)+" "+d+"L"+d+" "+(v-d)+"Q0 "+v+" 0 "+(v-q)+"V"+r+"Q0 0 "+r+' 0Z")';
+    if(!e.classList.contains("lq"))e.style.clipPath=v>.4?foldPath(e.offsetWidth,e.offsetHeight,v,0,-1):"";else e.style.clipPath="";e.classList.toggle("fold",v>.4);glassKick(0);
     e._fr=done||!e.isConnected?0:requestAnimationFrame(f)});
 }
 nP.addEventListener("keydown",function(e){

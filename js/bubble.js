@@ -11,7 +11,7 @@ function bubPill(){var b=bubQ;if(!b||!b.isConnected||b.hidden||!nP.classList.con
 function bubSync(b){
   if(b&&b!==bubQ){if(b.hidden)return;bubStop();bubQ=b}
   var p=bubPill();if(!p){if(bubUp)return bubHide();if(!bubP&&!bubE.hidden)bubStop();return}
-  if(bubP)return;var fresh=bubE.hidden;bubH.innerHTML=bubQ.innerHTML;bubE.hidden=false;
+  if(bubP)return;var fresh=bubE.hidden;if(bubH._h!==bubQ.innerHTML||bubH._b){bubH.innerHTML=bubH._h=bubQ.innerHTML;bubH._b=0}bubE.classList.remove("turn","in");bubE.hidden=false;
   bubL=p;bubE.style.cssText="left:"+p[0]+"px;top:"+p[1]+"px;width:"+(p[2]-p[0])+"px;height:"+(p[3]-p[1])+"px";bubH.style.cssText="width:"+(p[2]-p[0])+"px";
   if(fresh&&!calm.matches){bubIn=performance.now();cancelAnimationFrame(bubR);bubR=requestAnimationFrame(bubFade)}
   bubRest(true);
@@ -22,7 +22,7 @@ function bubStop(){cancelAnimationFrame(bubR);bubUp=bubSw=false;bubP=bubV=bubB=b
 function bubShow(head,rows,kb){
   var p=bubPill()||bubL,was=bubUp;if(!p)return;cancelAnimationFrame(bubR);bubIn=0;
   var vw=document.documentElement.clientWidth,s=bubE.style,W=was?bubB[2]-bubB[0]:Math.max(Math.min(330*zoomZ(),vw-16),Math.min(p[2]-p[0],vw-16));
-  bubE.hidden=false;bubE.classList.toggle("in",!was);bubE.classList.toggle("turn",was);bubE.classList.add("on");bubH.innerHTML=head;bubH.style.opacity="";bubI.innerHTML=rows;s.width=W+"px";s.height="auto";bubC.style.height="auto";var H=bubI.offsetHeight;bubC.style.height="";
+  bubE.hidden=false;bubE.classList.toggle("in",!was);bubE.classList.toggle("turn",was);bubE.classList.add("on");bubH.innerHTML=head;bubH._b=1;bubH.style.opacity="";bubI.innerHTML=rows;s.width=W+"px";s.height="auto";bubC.style.height="auto";var H=bubI.offsetHeight;bubC.style.height="";
   var l=between(was?bubB[0]:p[0],8,Math.max(8,vw-W-8)),t=between(was?bubB[1]:p[1],8,Math.max(8,innerHeight-H-8));
   bubB=[l,t,l+W,t+H];s.left=l+"px";s.top=t+"px";s.height=H+"px";bubH.style.width=W+"px";bubUp=true;bubL=p;
   if(!was){var cx=(p[0]+p[2])/2,cy=(p[1]+p[3])/2;if(!bubP)bubP=[cx-22,cy-8,cx+22,cy+8];bubV=bubV||[0,0,0,260]}

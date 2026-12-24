@@ -192,7 +192,7 @@ function panels(){
     var k=cs.getPropertyValue("--note").trim();if(z.k!==k){z.k=k;z.n=rgb(k)}colors.n=z.n;
     var m=e.getBoundingClientRect();z.c.style.zIndex=e.style.zIndex;z.c.style.opacity=cs.opacity;var a=area(m.left,m.top,m.right,m.bottom),fo=e._fold||0,X=m.right-a[0],Y=m.bottom-a[1];
     /* the folded corner is no longer there */
-    z.c.style.clipPath=fo>.4?"polygon(0 0,"+a[2]+"px 0,"+a[2]+"px "+(Y-fo)+"px,"+X+"px "+(Y-fo)+"px,"+(X-fo)+"px "+Y+"px,"+(X-fo)+"px "+a[3]+"px,0 "+a[3]+"px)":"";
+    z.c.style.clipPath=fo>.4?foldPath(X,Y,fo,a[2]+4,-4):"";
     z.l.draw(a,[[m.left,m.top,m.width,m.height,13]]);
   });
 }

@@ -482,13 +482,6 @@ FGT-SP-1 # diagnose sys ha reset-uptime
 FGT-SP-1 # get system ha status | grep ary
 Secondary   : FGT-SP-1, FG100FTK00000001, HA cluster index = 0
 »Primary     : FGT-SP-2, FG100FTK00000002, HA cluster index = 1`);
-E("pre-and-post-upgrade-snapshot","Compare the two files. Here a route is gone and a tunnel didn't come back.","Compare os dois arquivos. Aqui uma rota sumiu e um túnel não voltou.",`
-$ diff pre.txt post.txt
-< Version: FortiGate-100F v7.4.7,build2731,250120 (GA.M)
-> Version: FortiGate-100F v7.4.8,build2795,250523 (GA.M)
-»< B       10.10.0.0/16 [20/0] via 10.2.0.250 (recursive is directly connected, VPN_DC-01), 5d02h11m
-»< 'VPN_DC-01' 203.0.113.141:0  selectors(total,up): 1/1  rx(pkt,err): 48213/0  tx(pkt,err): 51877/2
-»> 'VPN_DC-01' 203.0.113.141:0  selectors(total,up): 1/0  rx(pkt,err): 0/0  tx(pkt,err): 0/14`);
 E("flash-partitions","Partition 1 is running and partition 2 keeps the previous version, ready for a rollback.","A partição 1 está em uso e a 2 guarda a versão anterior, pronta para voltar.",`
 FGT-SP # diagnose sys flash list
 Partition  Image                                     TotalSize(KB)  Used(KB)  Use%  Active

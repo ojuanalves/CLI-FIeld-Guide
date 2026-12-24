@@ -48,11 +48,11 @@ function sessHTML(id){
     '</pre><p class="ses-k">'+md(x.k[L]).replace(/<code class="ic" tabindex="0" role="button">/g,"<code>")+"</p></div>";
 }
 function exHTML(z){
-  var h=topoHTML(z.id)+sessHTML(z.id);
+  var h=z.id===SPID?dfHTML():topoHTML(z.id)+sessHTML(z.id);
   return h?'<details class="ex"><summary>'+ui("chevron-down")+t("example")+'</summary><div class="ex-b">'+h+"</div></details>":"";
 }
 function cmdHTML(z,from){
-  var own={"ping-with-options":obHTML,"traceroute-2":obHTML,"sniffer-builder":snHTML,"flow-builder":flHTML,"lookup-builder":ipHTML}[z.id];if(own)return own(z)+'<div class="cmd wide ex-w">'+exHTML(z)+"</div>";
+  var own={"ping-with-options":obHTML,"traceroute-2":obHTML,"sniffer-builder":snHTML,"flow-builder":flHTML,"lookup-builder":ipHTML,"pre-and-post-upgrade-snapshot":snapHTML,"compare-snapshots":cmpHTML}[z.id];if(own)return own(z)+(exHTML(z)?'<div class="cmd wide ex-w">'+exHTML(z)+"</div>":"");
   var imp=z.i[L]; if(z.lv===0)imp=imp.replace(/^(None|Nenhum)\.\s*/,"");
   var ex=exHTML(z);
   return '<article class="cmd'+(z.x[ver[z.id]||0].l.length>30?" long":"")+'" id="'+z.id+'"><div><h3>'+(from?'<span class="from">'+z.cat.t[0]+"</span>":"")+'<a href="#'+z.id+'">'+esc(z.t[0])+"</a></h3><p>"+md(z.d[L])+'</p><p class="imp">'+meter(z.lv)+md(imp)+"</p>"+(z.n?'<p class="note">'+md(z.n[L])+"</p>":"")+'</div><div class="run"><div class="box'+(z.x[0].l.length>1?" multi":"")+'" data-c="'+z.id+'">'+boxHTML(z)+"</div></div>"+ex+"</article>";
