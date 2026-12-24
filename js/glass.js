@@ -59,7 +59,10 @@ function Layer(cv,panel,tint,op,over){
     if(panel){sx2.imageSmoothingQuality="high";sx2.drawImage(off,0,0,sm.width,sm.height);gl.activeTexture(gl.TEXTURE1);gl.texImage2D(gl.TEXTURE_2D,0,gl.RGB,gl.RGB,gl.UNSIGNED_BYTE,sm)}}
     var P=new Float32Array(24),C=new Float32Array(6);L.slice(0,6).forEach(function(p,i){P.set([p[0]-X,p[1]-Y,p[2],p[3]],i*4);C[i]=Math.min(p[4],p[2]/2,p[3]/2)});
     gl.uniform2f(U.R,W,H);gl.uniform1f(U.D,D);gl.uniform4fv(U.P,P);gl.uniform1fv(U.C,C);gl.uniform1f(U.J,k||0);gl.uniform1f(U.M,panel?1:0);gl.uniform3fv(U.B,colors.b);gl.uniform3fv(U.G,colors[tint||"g"]);gl.uniform1f(U.K,colors.dark?1:0);gl.uniform1f(U.O,op||(tint?.965:panel?.84:.74));gl.uniform1f(U.Z,op?1:0);
-    gl.clearColor(0,0,0,0);gl.clear(gl.COLOR_BUFFER_BIT);gl.drawArrays(gl.TRIANGLES,0,3);
+    gl.clearColor(0,0,0,0);gl.clear(gl.COLOR_BUFFER_BIT);
+    /* only the part with glass, and its shadow, is worked out */
+    var bx0=W,by0=H,bx1=0,by1=0;L.forEach(function(p){bx0=Math.min(bx0,p[0]-X);by0=Math.min(by0,p[1]-Y);bx1=Math.max(bx1,p[0]-X+p[2]);by1=Math.max(by1,p[1]-Y+p[3])});
+    var m=op?44:2,sx=Math.max(0,Math.floor((bx0-m)*D)),sy=Math.max(0,Math.floor((H-by1-m)*D));gl.enable(gl.SCISSOR_TEST);gl.scissor(sx,sy,Math.max(0,Math.ceil((bx1+m)*D)-sx),Math.max(0,Math.ceil((H-by0+m)*D)-sy));gl.drawArrays(gl.TRIANGLES,0,3);gl.disable(gl.SCISSOR_TEST);
     if(!shown){cv.style.visibility="visible";shown=true}
   };
   this.init();var me=this,lose=gl.getExtension("WEBGL_lose_context"),out=false;
@@ -158,13 +161,21 @@ function measure(){
 }
 function pillsNow(){
   pills=$$(".pill").filter(function(p){return innerWidth<=1020||!p.classList.contains("p-brand")}).map(function(p){var r=p.getBoundingClientRect();return[r.left,r.top,r.width,r.height,r.height/2]});
-  pb=[0,0,root.clientWidth,pills.reduce(function(m,p){return Math.max(m,p[1]+p[3])},0)+34];
+  /* in steps, so the field can grow taller without a new canvas */
+  pb=[0,0,root.clientWidth,Math.ceil((pills.reduce(function(m,p){return Math.max(m,p[1]+p[3])},0)+36)/16)*16];
 }
 /* area to draw for a panel, with room for the rim; clipped to the window */
 function area(l,t,r,b){var vw=root.clientWidth,x=Math.max(0,l-26),y=Math.max(0,t-26);return[x,y,Math.max(1,Math.min(vw,r+26)-x),Math.max(1,Math.min(innerHeight,b+26)-y)]}
+var room=null,moveTo=0,still=false,moveY=0,moveN=0;
+/* for this long only shapes move: the picture of the page behind them stays as it is */
+glassMove=function(ms){moveTo=performance.now()+ms;moveY=scrollY;moveN=0;kick(ms)};
 function panels(){
-  var q=box.hidden?null:box.getBoundingClientRect();
-  if(q)ZR.draw(area(q.left,q.top,q.right,q.bottom),[[q.left,q.top,q.width,q.height,21]]);else ZR.draw(0,[]);
+  var q=box.hidden?null:boxRect();
+  if(q){
+    /* room for where it is going, taken once: a canvas that changes size every frame is what makes an opening stutter */
+    var g=glassGoal,b=[Math.min(q[0],g?g[0]-8:q[0]),q[1],Math.max(q[0]+q[2],g?g[0]+g[1]+8:0),Math.max(q[1]+q[3],room?0:q[1]+Math.min(600,innerHeight-84)+8)];
+    room=room?[Math.min(room[0],b[0]),Math.min(room[1],b[1]),Math.max(room[2],b[2]),Math.max(room[3],b[3])]:b;ZR.draw(area(room[0],room[1],room[2],room[3]),[[q[0],q[1],q[2],q[3],21]],0,still)}
+  else{room=null;ZR.draw(0,[])}
   /* notes: the ones on top get the glass first, the rest keep the CSS blur */
   var E=$$(".notes",nP).sort(function(a,b){return b.style.zIndex-a.style.zIndex}).slice(0,5);
   ZN.forEach(function(z){if(z.e&&(E.indexOf(z.e)<0||!z.e.isConnected)){z.e.classList.remove("lq");z.e=null;z.l.draw(0,[]);z.c.remove()}});
@@ -196,7 +207,8 @@ glassPop=function(id,q,L,k,fresh,an,al){
   g.l.draw([x,y,Math.max(1,Math.min(root.clientWidth,b[2]+40)-x),Math.max(1,Math.min(innerHeight,b[3]+44)-y)],L,k,!fresh)}catch(e){fail(e)}};
 function frame(now){
   raf=0;if(dead||!pb||!colors.b)return;
-  try{A.draw(pb,pills,0);panels();glassHook.forEach(function(f){f()})}catch(e){fail(e);return}
+  still=now<moveTo&&scrollY===moveY&&moveN++>0;
+  try{A.draw(pb,pills,0,still);panels();glassHook.forEach(function(f){f()})}catch(e){fail(e);return}
   if(now<until)raf=requestAnimationFrame(frame);
 }
 function kick(ms,now){until=Math.max(until,performance.now()+(ms||0));if(now){cancelAnimationFrame(raf);raf=0;frame(now);return}if(!raf)raf=requestAnimationFrame(frame)}
@@ -206,9 +218,9 @@ var pU=0,pR=0;glassPills=function(ms){pU=performance.now()+ms;if(!pR)pR=requestA
 glassSync=function(){measure();kick(0,performance.now())};
 side.addEventListener("scroll",function(){kick(180)},{passive:true});side.addEventListener("transitionend",function(){if(sb)sb.l=null;kick(0)});
 new MutationObserver(function(){if(sb)sb.l=null;kick(0)}).observe(side,{childList:true,subtree:true,attributes:true,attributeFilter:["class","hidden"]});
-var mt=0;function soon(ms){clearTimeout(mt);mt=setTimeout(measure,typeof ms==="number"?ms:60)}
+var mt=0;function soon(ms){clearTimeout(mt);mt=setTimeout(function(){var w=moveTo-performance.now();if(w>0)soon(w+30);else measure()},typeof ms==="number"?ms:60)}
 addEventListener("scroll",function(){kick(180)},{passive:true});
-addEventListener("resize",soon);main.addEventListener("input",soon);main.addEventListener("toggle",soon,true);main.addEventListener("scroll",soon,true);
+addEventListener("resize",function(){room=null;glassGoal=null;soon()});main.addEventListener("input",soon);main.addEventListener("toggle",soon,true);main.addEventListener("scroll",soon,true);
 new MutationObserver(function(){soon(30)}).observe(main,{childList:true,subtree:true});
 new MutationObserver(function(){soon(20)}).observe(document.documentElement,{attributes:true,attributeFilter:["data-theme","lang"]});
 if(window.ResizeObserver){var ro=new ResizeObserver(function(){soon(20)});$$(".pill").forEach(function(p){ro.observe(p)});var ro2=new ResizeObserver(function(){kick(0)});[box,nP].forEach(function(p){ro2.observe(p)})}

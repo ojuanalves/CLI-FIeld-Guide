@@ -183,19 +183,34 @@ function draw(){
   h+='<div class="r-h"><span>'+t("whole")+"</span></div>";rowOf({id:"find-text-in-the-whole-config",v:{text:q.replace(/'/g,".")},l:["Find in the whole config","Achar em toda a configuração"],kw:""});
   var u=kbURL(q),ki=rows.push({go:function(){window.open(u,"_blank","noopener")}})-1;
   box.innerHTML='<div class="r-main"><div class="r-list" role="listbox" id="rl">'+h+'</div><a class="kb" data-r="'+ki+'" id="r'+ki+'" href="'+esc(u)+'" target="_blank" rel="noopener">'+fi(X.kb)+"<span>"+t("kb")+"<b>"+esc(q)+"</b></span>"+ui("external-link")+'</a></div><aside class="r-det" hidden></aside>';
-  box.hidden=false;Q.setAttribute("aria-expanded","true");pick(0,true);glassKick(0);
+  var was=box.hidden;if(was)sBig(true);box.hidden=false;Q.setAttribute("aria-expanded","true");pick(0,true);if(was)boxGrow();else glassKick(0);
 }
+/* the list opens from the field: as wide as the field is at that moment, and down to its height. It is laid out once, already at its final
+   width, and only what is visible of it changes. grow: {W final width, x cut from each side, h height shown} */
+var grow=null;
+function growEnd(){if(!grow)return;cancelAnimationFrame(grow.r);grow=null;var s=box.style;s.width=s.left=s.clipPath=s.opacity="";void box.offsetWidth;s.transition=""}
+function boxGrow(){
+  growEnd();if(calm.matches)return glassKick(0);
+  var g=grow={W:sTo||sW.offsetWidth,x:0,h:0,r:0},s=box.style,t0=0;s.transition="none";s.width=g.W+"px";s.left="calc(50% - "+g.W/2+"px)";
+  function at(n){
+    var u=Math.min(1,(n-t0)/320),k=1-Math.pow(1-u,3.2),H=box.offsetHeight;g.x=Math.max(0,(g.W-sW.getBoundingClientRect().width)/2);g.h=Math.min(H,34+(H-34)*k);
+    s.clipPath="inset(0 "+g.x.toFixed(1)+"px "+(H-g.h).toFixed(1)+"px round 21px)";s.opacity=Math.min(1,u*2.6);return u<1}
+  t0=performance.now();at(t0);glassMove(340);
+  g.r=requestAnimationFrame(function f(n){if(grow!==g)return;if(at(Math.max(n,t0)))g.r=requestAnimationFrame(f);else{growEnd();glassKick(0)}});
+}
+/* what is seen of the list, for the glass behind it */
+function boxRect(){var q=box.getBoundingClientRect();return grow?[q.left+grow.x,q.top,q.width-2*grow.x,grow.h]:[q.left,q.top,q.width,q.height]}
 var det=false,detT=0,detW=0;
 function detShow(o){clearTimeout(detT);detT=0;if(o===det)return;det=o;if(!box.hidden||!o)detPaint();glassKick(80)}
 function detPaint(){
-  if(!det&&!box.classList.contains("det"))return;
+  if(!det&&!box.classList.contains("det"))return;growEnd();
   var a=$(".r-det",box),r=rows[sel];if(!a)return;var on=det&&!!r&&!!(r.z||r.d);
   var w=$(".search").getBoundingClientRect(),vw=document.documentElement.clientWidth,ext=Math.min(380,vw-28-w.width),side=ext>=270;
   box.classList.toggle("det",on);box.classList.toggle("low",on&&!side);a.hidden=!on;
   box.style.setProperty("--rw",w.width-2+"px");
   /* grows to both sides, so it stays centred over the search */
   var W=on&&side?w.width+ext:w.width,X=on&&side?between(w.left+w.width/2-W/2,14,vw-14-W)-w.left:0;
-  if(box.style.width!==W+"px"||box.style.left!==X+"px"){if(!box.style.width){box.style.width=w.width+"px";box.style.left="0px";void box.offsetWidth}box.style.width=W+"px";box.style.left=X+"px";glassKick(300);clearTimeout(detW);if(!on)detW=setTimeout(function(){if(!det){box.style.width=box.style.left=""}},260)}
+  if(box.style.width!==W+"px"||box.style.left!==X+"px"){if(!box.style.width){box.style.width=w.width+"px";box.style.left="0px";void box.offsetWidth}box.style.width=W+"px";box.style.left=X+"px";glassGoal=[w.left+X,W];glassMove(300);clearTimeout(detW);if(!on)detW=setTimeout(function(){if(!det){box.style.width=box.style.left=""}},260)}
   if(on){a.innerHTML=detHTML(r);a.scrollTop=0}
 }
 /* ---------- short form of a command ----------
@@ -233,14 +248,20 @@ addEventListener("keydown",function(e){
 });
 addEventListener("keyup",function(e){if(e.key==="Control")detShow(false)});
 addEventListener("blur",function(){detShow(false)});
-function closeR(){box.hidden=true;kbNav=0;where();clearTimeout(detW);box.style.width=box.style.left="";detShow(false);glassKick(0);Q.setAttribute("aria-expanded","false");Q.removeAttribute("aria-activedescendant")}
+function closeR(){growEnd();box.hidden=true;kbNav=0;where();clearTimeout(detW);box.style.width=box.style.left="";detShow(false);glassKick(0);Q.setAttribute("aria-expanded","false");Q.removeAttribute("aria-activedescendant")}
 var kbNav=0;
 function where(){var w=$(".wh"),r=kbNav&&!box.hidden&&$(".sel",box);w.hidden=!r;if(r)w.innerHTML="<b>"+(r.classList.contains("kb")?"Fortinet KB":esc(($("b",r)||{}).textContent||""))+"</b><i>"+(sel+1)+"/"+rows.length+"</i>"}
 function pick(i,still){sel=i;$$("[data-r]",box).forEach(function(r){var on=+r.dataset.r===i;r.classList.toggle("sel",on);if(on){Q.setAttribute("aria-activedescendant",r.id);if(!still){var l=$(".r-list",box);if(l.contains(r)){var A=r.getBoundingClientRect(),Z=l.getBoundingClientRect();if(A.top<Z.top+8)l.scrollTop-=Z.top+8-A.top;else if(A.bottom>Z.bottom-8)l.scrollTop+=A.bottom-Z.bottom+8}else l.scrollTop=1e6}}});detPaint();where()}
 Q.addEventListener("input",draw);
 /* small at rest, full size while in use */
 var sW=$(".search");
-function sBig(o){if(sW.classList.contains("big")===o)return;sW.classList.toggle("big",o);glassPills(360)}
+/* sTo: how wide the field will be when it stops */
+var sTo=0;
+function sBig(o){
+  if(sW.classList.contains("big")===o)return;sTo=0;
+  if(o){var w=sW.offsetWidth;sW.style.transition="none";sW.classList.add("big");sTo=sW.offsetWidth;sW.classList.remove("big");void sW.offsetWidth;sW.style.transition="";
+    if(w!==sTo){var r=sW.getBoundingClientRect();glassGoal=[r.left+(w-sTo)/2,sTo]}}
+  sW.classList.toggle("big",o);glassMove(340);glassPills(340)}
 Q.addEventListener("input",function(){sBig(!!Q.value)});
 Q.addEventListener("focus",function(){if(Q.value.trim()){sBig(true);draw()}});
 Q.addEventListener("blur",function(){setTimeout(function(){if(document.activeElement!==Q&&box.hidden)sBig(false)},60)});

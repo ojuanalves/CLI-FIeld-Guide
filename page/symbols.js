@@ -1,0 +1,28 @@
+/* interface symbols: copy, close, search, menu... */
+PAGE.symbols=[
+'<symbol id="u-chevron-down" viewBox="0 0 24 24"><path d="m6 9 6 6 6-6" /></symbol>',
+'<symbol id="u-lsu" viewBox="0 0 24 24"><path d="M10 6h11M10 12h11M10 18h11"/><path d="M4 6h.01M4 12h.01M4 18h.01" stroke-width="4.6"/></symbol>',
+'<symbol id="u-lsn" viewBox="0 0 24 24"><path d="M11 6h10M11 12h10M11 18h10M4 4.5l1.6-1V9.5M3.6 14.8c.5-1.5 3.2-1.3 3 .4-.1 1.200-3 2.600-3 4.300h3.200"/></symbol>',
+'<symbol id="u-lsh" viewBox="0 0 24 24"><path d="M13 6h8M13 12h8M13 18h8M3 6h5M3 12h5M3 18h5"/></symbol>',
+'<symbol id="u-ne" viewBox="0 0 24 24"><path d="M7 7h10v10M7 17 17 7"/></symbol>',
+'<symbol id="u-lock" viewBox="0 0 24 24"><rect width="18" height="11" x="3" y="11" rx="2"/><path d="M7 11V7a5 5 0 0 1 10 0v4"/></symbol>',
+'<symbol id="u-bot" viewBox="0 0 48 48"><path fill="none" stroke="#1698a4" stroke-width="2.4" d="M8 24V9M40 24V9"/><circle cx="8" cy="8" r="4" fill="#2ccdd3"/><circle cx="40" cy="8" r="4" fill="#2ccdd3"/><ellipse cx="7" cy="27" rx="5" ry="6" fill="#0f8391"/><ellipse cx="41" cy="27" rx="5" ry="6" fill="#0f8391"/><rect x="5" y="12" width="38" height="30" rx="15" fill="#2ccdd3"/><path fill="#fff" d="M18.500 19.500H29.500C34 19.500 37 22.500 37 26.500S34 33.500 29.500 33.500L24 37.500V33.500H18.500C14 33.500 11 30.500 11 26.500S14 19.500 18.500 19.500Z"/><circle cx="18.500" cy="26.500" r="2.900" fill="#0d8794"/><circle cx="29.500" cy="26.500" r="2.900" fill="#0d8794"/></symbol>',
+'<symbol id="u-copy" viewBox="0 0 24 24"><rect width="14" height="14" x="8" y="8" rx="2" ry="2" /> <path d="M4 16c-1.1 0-2-.9-2-2V4c0-1.1.9-2 2-2h10c1.1 0 2 .9 2 2" /></symbol>',
+'<symbol id="u-check" viewBox="0 0 24 24"><path d="M20 6 9 17l-5-5" /></symbol>',
+'<symbol id="u-sticky-note" viewBox="0 0 24 24"><path d="M15 21H5a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h14a2 2 0 0 1 2 2v10Z"/><path d="M15 21v-4a2 2 0 0 1 2-2h4"/><path d="M7.5 8h9M7.5 12h5"/></symbol>',
+'<symbol id="u-pencil" viewBox="0 0 24 24"><path d="M21.174 6.812a1 1 0 0 0-3.986-3.987L3.842 16.174a2 2 0 0 0-.5.83l-1.321 4.352a.5.5 0 0 0 .623.622l4.353-1.32a2 2 0 0 0 .83-.497z" /> <path d="m15 5 4 4" /></symbol>',
+'<symbol id="u-eye" viewBox="0 0 24 24"><path d="M2.062 12.348a1 1 0 0 1 0-.696 10.75 10.75 0 0 1 19.876 0 1 1 0 0 1 0 .696 10.75 10.75 0 0 1-19.876 0" /> <circle cx="12" cy="12" r="3" /></symbol>',
+'<symbol id="u-eye-off" viewBox="0 0 24 24"><path d="M10.733 5.076a10.744 10.744 0 0 1 11.205 6.575 1 1 0 0 1 0 .696 10.8 10.8 0 0 1-1.444 2.49" /> <path d="M14.084 14.158a3 3 0 0 1-4.242-4.242" /> <path d="M17.479 17.499a10.75 10.75 0 0 1-15.417-5.151 1 1 0 0 1 0-.696 10.75 10.75 0 0 1 4.446-5.143" /> <path d="m2 2 20 20" /></symbol>',
+'<symbol id="u-trash-2" viewBox="0 0 24 24"><path d="M10 11v6" /> <path d="M14 11v6" /> <path d="M19 6v14a2 2 0 0 1-2 2H7a2 2 0 0 1-2-2V6" /> <path d="M3 6h18" /> <path d="M8 6V4a2 2 0 0 1 2-2h4a2 2 0 0 1 2 2v2" /></symbol>',
+'<symbol id="u-plus" viewBox="0 0 24 24"><path d="M5 12h14" /> <path d="M12 5v14" /></symbol>',
+'<symbol id="u-rotate-ccw" viewBox="0 0 24 24"><path d="M3 12a9 9 0 1 0 9-9 9.75 9.75 0 0 0-6.74 2.74L3 8" /> <path d="M3 3v5h5" /></symbol>',
+'<symbol id="u-x" viewBox="0 0 24 24"><path d="M18 6 6 18" /> <path d="m6 6 12 12" /></symbol>',
+'<symbol id="u-arrow-right-left" viewBox="0 0 24 24"><path d="m16 3 4 4-4 4" /> <path d="M20 7H4" /> <path d="m8 21-4-4 4-4" /> <path d="M4 17h16" /></symbol>',
+'<symbol id="u-download" viewBox="0 0 24 24"><path d="M12 15V3" /> <path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4" /> <path d="m7 10 5 5 5-5" /></symbol>',
+'<symbol id="u-external-link" viewBox="0 0 24 24"><path d="M15 3h6v6" /> <path d="M10 14 21 3" /> <path d="M18 13v6a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2V8a2 2 0 0 1 2-2h6" /></symbol>',
+'<symbol id="u-sun" viewBox="0 0 24 24"><circle cx="12" cy="12" r="4" /> <path d="M12 2v2" /> <path d="M12 20v2" /> <path d="m4.93 4.93 1.41 1.41" /> <path d="m17.66 17.66 1.41 1.41" /> <path d="M2 12h2" /> <path d="M20 12h2" /> <path d="m6.34 17.66-1.41 1.41" /> <path d="m19.07 4.93-1.41 1.41" /></symbol>',
+'<symbol id="u-moon" viewBox="0 0 24 24"><path d="M20.985 12.486a9 9 0 1 1-9.473-9.472c.405-.022.617.46.402.803a6 6 0 0 0 8.268 8.268c.344-.215.825-.004.803.401" /></symbol>',
+'<symbol id="u-search" viewBox="0 0 24 24"><path d="m21 21-4.34-4.34" /> <circle cx="11" cy="11" r="8" /></symbol>',
+'<symbol id="u-menu" viewBox="0 0 24 24"><path d="M4 5h16" /> <path d="M4 12h16" /> <path d="M4 19h16" /></symbol>',
+'<symbol id="u-square" viewBox="0 0 24 24"><rect width="18" height="18" x="3" y="3" rx="2" /></symbol>'
+].join("");
